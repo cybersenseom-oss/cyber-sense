@@ -1,0 +1,74 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+android/local.properties
+**/ios/.symlinks/
+**/ephemeral/
+**/Pods/
+
+# Secrets and local env (never commit real keys)
+backend/.env
+backend/.env.*
+!backend/.env.example
+!backend/.env.production.example
+**/.env
+**/.env.local
+**/credentials.json
+**/client_secret*.json
+*.pem
+*.key
+secrets.json
+
+# Backend runtime
+backend/.backups/
+backend/.venv/
+.venv/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/.mypy_cache/
+
+# Admin control panel (Vite)
+admin-web/node_modules/
+admin-web/dist/
