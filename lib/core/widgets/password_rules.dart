@@ -4,10 +4,12 @@ import '../extensions/context_x.dart';
 import '../utils/password_policy.dart';
 
 class PasswordRules extends StatelessWidget {
-  const PasswordRules({super.key, required this.password, this.visible = true});
+  const PasswordRules({super.key, required this.password, this.visible = true, this.passColor, this.failColor});
 
   final String password;
   final bool visible;
+  final Color? passColor;
+  final Color? failColor;
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +21,10 @@ class PasswordRules extends StatelessWidget {
       (PasswordPolicy.digitOk(password), s.passwordRuleNumber),
       (PasswordPolicy.specialOk(password), s.passwordRuleSpecial),
     ];
+    final pass = passColor ?? const Color(0xFF166534);
+    final fail = failColor ?? const Color(0xFF991B1B);
+    final passIcon = passColor ?? const Color(0xFF1FA971);
+    final failIcon = failColor ?? const Color(0xFFD14343);
     return AnimatedSize(
       duration: const Duration(milliseconds: 240),
       curve: Curves.easeOutCubic,
@@ -37,12 +43,12 @@ class PasswordRules extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Row(
                           children: [
-                            Icon(rule.$1 ? Icons.check_circle : Icons.cancel, size: 16, color: rule.$1 ? const Color(0xFF1FA971) : const Color(0xFFD14343)),
+                            Icon(rule.$1 ? Icons.check_circle : Icons.cancel, size: 16, color: rule.$1 ? passIcon : failIcon),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 rule.$2,
-                                style: TextStyle(color: rule.$1 ? const Color(0xFF166534) : const Color(0xFF991B1B), fontSize: 13, fontWeight: FontWeight.w600, height: 1.25),
+                                style: TextStyle(color: rule.$1 ? pass : fail, fontSize: 13, fontWeight: FontWeight.w600, height: 1.25),
                               ),
                             ),
                           ],

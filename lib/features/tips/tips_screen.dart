@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/theme/app_colors.dart';
 import '../../core/extensions/context_x.dart';
 import '../../core/widgets/app_chrome.dart';
 import '../../core/widgets/brand.dart';
@@ -44,7 +45,7 @@ class _TipsScreenState extends State<TipsScreen> {
         backgroundColor: context.page,
         body: Stack(
           children: [
-            if (!context.isDark) const Positioned.fill(child: CustomPaint(painter: _TipsWavePainter())),
+            Positioned.fill(child: CustomPaint(painter: _TipsWavePainter(dark: context.isDark))),
             SafeArea(
               bottom: false,
               child: ListView(
@@ -61,7 +62,7 @@ class _TipsScreenState extends State<TipsScreen> {
                     alignment: AlignmentDirectional.centerStart,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(color: const Color(0xFFE5FAF5), borderRadius: BorderRadius.circular(20)),
+                      decoration: BoxDecoration(color: context.wash(const Color(0xFFE5FAF5), _TipColors.teal), borderRadius: BorderRadius.circular(20)),
                       child: Text(s.tipsBadge, style: type.badge),
                     ),
                   ),
@@ -235,7 +236,7 @@ class TipCard extends StatelessWidget {
                   width: 58,
                   height: 58,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: tip.background, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: context.wash(tip.background, tip.iconColor), borderRadius: BorderRadius.circular(16)),
                   child: Icon(tip.icon, color: tip.iconColor, size: 30),
                 ),
                 const SizedBox(width: 12),
@@ -259,16 +260,18 @@ class TipCard extends StatelessWidget {
 }
 
 class _TipsWavePainter extends CustomPainter {
-  const _TipsWavePainter();
+  const _TipsWavePainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(Offset(-size.width * 0.1, size.height * 0.02), size.width * 0.42, Paint()..color = const Color(0xFFEAFBFC));
-    canvas.drawCircle(Offset(size.width * 0.96, size.height * 0.16), size.width * 0.22, Paint()..color = const Color(0xFFF3FBFE));
+    canvas.drawCircle(Offset(-size.width * 0.1, size.height * 0.02), size.width * 0.42, Paint()..color = AppColors.decorBlob(dark));
+    canvas.drawCircle(Offset(size.width * 0.96, size.height * 0.16), size.width * 0.22, Paint()..color = AppColors.decorMist(dark));
     final upper = Path()
       ..moveTo(size.width * 0.42, size.height * 0.18)
       ..quadraticBezierTo(size.width * 0.7, size.height * 0.1, size.width, size.height * 0.2);
-    canvas.drawPath(upper, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3..color = const Color(0xFFC9F3EE));
+    canvas.drawPath(upper, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3..color = AppColors.decorLineSoft(dark));
 
     Path band(double y, double amp) {
       return Path()
@@ -281,25 +284,23 @@ class _TipsWavePainter extends CustomPainter {
         ..close();
     }
 
-    canvas.drawPath(band(size.height * 0.8, 16), Paint()..color = const Color(0xFFE7FBF8));
-    canvas.drawPath(band(size.height * 0.88, 12), Paint()..color = const Color(0xFFF4FBFE));
+    canvas.drawPath(band(size.height * 0.8, 16), Paint()..color = AppColors.decorBand(dark));
+    canvas.drawPath(band(size.height * 0.88, 12), Paint()..color = AppColors.decorBandSoft(dark));
     final line = Path()
       ..moveTo(0, size.height * 0.86)
       ..quadraticBezierTo(size.width * 0.32, size.height * 0.78, size.width * 0.62, size.height * 0.88)
       ..quadraticBezierTo(size.width * 0.84, size.height * 0.94, size.width, size.height * 0.84);
-    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0xFF8FE8DC));
-    canvas.drawCircle(Offset(size.width * 0.78, size.height * 0.9), 4, Paint()..color = const Color(0xFF2ADCC4));
+    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = AppColors.decorLine(dark));
+    canvas.drawCircle(Offset(size.width * 0.78, size.height * 0.9), 4, Paint()..color = AppColors.decorDot);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _TipsWavePainter oldDelegate) => oldDelegate.dark != dark;
 }
 
 class _TipColors {
-  static const ink = Color(0xFF11152F);
   static const navy = Color(0xFF182044);
   static const teal = Color(0xFF16CFB6);
-  static const muted = Color(0xFF69748F);
 }
 
 class _TipType {

@@ -1,0 +1,65 @@
+---
+description: Mandatory Cyber Sense security rules for every change
+alwaysApply: true
+---
+
+# Cyber Sense security
+
+Flutter + FastAPI + PostgreSQL + SQLAlchemy + Alembic. Local model access is through the configured Qwen HTTP endpoint.
+
+Preserve working features. Do not rename live tables, rewrite authentication, or overwrite `backend/.env`. Do not commit secrets. Do not send a real OTP or open a real Gmail account from tests.
+
+## Password
+
+The live hasher is Argon2id (`argon2-cffi`). Do not replace it with bcrypt. Never store or log a plaintext password. Login must accept existing hashes and must not re-apply the new-password policy.
+
+## OTP
+
+- Exactly 6 digits from `secrets`.
+- Store only an HMAC-SHA256 hash with `OTP_PEPPER`. Never log or return the code when the provider is not the local mock.
+- Lifetime 60 seconds. Wrong attempts 3. Lockout 15 minutes. Resend cooldown 0 seconds. Successful resends 3 inside a rolling 15-minute window.
+- The first delivery is `issued`, not a resend. A failed send does not consume a resend.
+- The backend is the source of truth. A page refresh or API restart must not clear counters or restart a lockout.
+- Use row locks for verify and resend.
+
+## Sessions and roles
+
+- Sign JWTs with PyJWT. Keep a `user_sessions` row. Logout and revocation must check that row.
+- Do not trust Flutter state alone.
+- Roles are `user` and `admin`, enforced with FastAPI dependencies. Users receive 403 on admin actions and 401 on a missing or expired session.
+
+## Data and secrets
+
+- SQLAlchemy and Pydantic only. No string-built SQL. No `eval` or `exec`.
+- Secrets live only in `backend/.env` via `app.core.config.Settings`. `.env` stays gitignored. `.env.example` has empty placeholders.
+- Never put API keys, OAuth secrets, or token-encryption keys in Flutter.
+- Encrypt Gmail tokens before storage. The current cipher is AES-GCM with `GMAIL_TOKEN_KEY`. Do not replace it with Fernet. Reject `FERNET_KEY` if present. Do not store those tokens in plaintext.
+- Optional provider keys may be empty: report unavailable, never crash startup, never invent a clean result.
+- Keep the live table names. Do not rename `otp_verifications`, `user_sessions`, `security_scans`, or `audit_logs`, and do not drop them.
+- Schema changes go through Alembic and must be additive. Do not run a migration that rewrites existing rows unless a backup exists and the change was approved.
+- `DATABASE_URL` is the owner account for Alembic only.
+- The API process requires `APP_DATABASE_URL` pointed at `cybersense_app`. Do not fall back to `DATABASE_URL` at runtime.
+- Never run `create_all`, `ALTER TABLE`, or other DDL from FastAPI startup. Schema changes go through Alembic.
+- Send only URLs or domains to VirusTotal, Safe Browsing, and WHOIS. Do not send email bodies to those services.
+- Do not store a full email body unless the existing scan path already requires a short local preview.
+
+## API and SSRF
+
+- Optional providers return unavailable. A missing key must not crash startup and must not be reported as a clean result.
+- Block localhost, loopback, private, link-local, and internal destinations before an outbound scan request, including after redirects and DNS resolution.
+- Allow only `http` and `https` scan URLs.
+- Production must use `DEBUG=false`, explicit `CORS_ORIGINS` (never `*`), and must not expose `/docs`, `/redoc`, or OpenAPI. Local HTTP and OpenAPI docs are only for development.
+- Flutter auth and guest tokens must use secure storage. Never fall back to SharedPreferences for access, refresh, or guest tokens.
+
+## Account disable vs erase
+
+- `is_active=false` / `is_banned=true` / admin `deleted=true` are disable or soft-delete only. They must not erase Gmail, OTP, scans, or identity fields.
+- Full erasure is `DELETE /users/me` or `POST /users/{id}/erase` only, via the shared erasure service.
+- Never delete `otp_security_events` by phone alone.
+- Gmail revoke retry uses encrypted `gmail_revoke_outbox` with AES-GCM AAD; never plaintext tokens or in-memory-only retry after erase.
+- Retention TTLs are adopted; dry-run is the default. Live deletes require `RETENTION_KILL_SWITCH=false` and explicit `--apply` (defaults keep the kill switch ON).
+
+## Tests and logs
+
+- Mock WhatsApp, Gmail, and threat providers in tests.
+- Client errors stay generic. Logs may keep a category and request context, never a password, OTP, JWT, OAuth token, API key, or email body.

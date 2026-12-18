@@ -23,7 +23,7 @@ class ScanHubScreen extends StatelessWidget {
             const SizedBox(height: 18),
             _ScanSquare(
               icon: Icons.mail_outline_rounded,
-              background: HomeColors.mint,
+              background: context.wash(HomeColors.mint, HomeColors.teal),
               color: HomeColors.teal,
               title: s.homeEmailTitle,
               body: s.homeEmailBody,
@@ -32,7 +32,7 @@ class ScanHubScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _ScanSquare(
               icon: Icons.link_rounded,
-              background: HomeColors.blueBg,
+              background: context.wash(HomeColors.blueBg, HomeColors.blue),
               color: HomeColors.blue,
               title: s.homeLinkTitle,
               body: s.homeLinkBody,

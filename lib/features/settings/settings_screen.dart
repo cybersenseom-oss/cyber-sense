@@ -11,25 +11,21 @@ import '../../state/auth_controller.dart';
 import '../../state/settings_controller.dart';
 
 ButtonStyle _segmentStyle(bool dark) {
-  return ButtonStyle(
-    backgroundColor: WidgetStateProperty.resolveWith((states) {
-      final selected = states.contains(WidgetState.selected);
-      if (dark) return selected ? AppColors.primary : AppColors.darkSurface;
-      return selected ? const Color(0xFFE7F6F4) : Colors.white;
-    }),
-    foregroundColor: WidgetStateProperty.resolveWith((states) {
-      if (!dark) return const Color(0xFF11152F);
-      return Colors.white;
-    }),
-    side: WidgetStateProperty.all(BorderSide(color: dark ? AppColors.darkDivider : const Color(0xFFD7E4E2))),
+  return SegmentedButton.styleFrom(
+    backgroundColor: dark ? AppColors.darkSurface : Colors.white,
+    selectedBackgroundColor: dark ? AppColors.primary : const Color(0xFFE7F6F4),
+    foregroundColor: dark ? const Color(0xFFE5E7EB) : const Color(0xFF11152F),
+    selectedForegroundColor: dark ? Colors.white : const Color(0xFF11152F),
+    side: BorderSide(color: dark ? AppColors.darkDivider : const Color(0xFFD7E4E2)),
   );
 }
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.sessionsPath, required this.activityPath});
+  const SettingsScreen({super.key, required this.sessionsPath, required this.activityPath, required this.biometricPath});
 
   final String sessionsPath;
   final String? activityPath;
+  final String biometricPath;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +37,6 @@ class SettingsScreen extends StatelessWidget {
     final bodyColor = dark ? const Color(0xFFE5E7EB) : const Color(0xFF192C52);
     return AppPageShell(
       backgroundColor: dark ? AppColors.darkScaffold : Colors.white,
-      showDecor: !dark,
       child: ListView(
             padding: const EdgeInsets.fromLTRB(22, 4, 22, 28),
             children: [
@@ -51,7 +46,7 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text(s.preferences, style: TextStyle(color: bodyColor, fontSize: 14.5, height: 1.35)),
               const SizedBox(height: 16),
-              Text(s.selectLanguage, style: context.text.titleMedium?.copyWith(color: titleColor)),
+              Text(s.selectLanguage, style: TextStyle(color: titleColor, fontWeight: FontWeight.w700, fontSize: 16, height: 1.3)),
               const SizedBox(height: 8),
               SegmentedButton<String>(
                 style: _segmentStyle(dark),
@@ -63,7 +58,7 @@ class SettingsScreen extends StatelessWidget {
                 onSelectionChanged: (value) => settings.setLocale(Locale(value.first)),
               ),
               const SizedBox(height: 20),
-              Text(s.selectTheme, style: context.text.titleMedium?.copyWith(color: titleColor)),
+              Text(s.selectTheme, style: TextStyle(color: titleColor, fontWeight: FontWeight.w700, fontSize: 16, height: 1.3)),
               const SizedBox(height: 8),
               SegmentedButton<ThemeMode>(
                 style: _segmentStyle(dark),
@@ -76,11 +71,15 @@ class SettingsScreen extends StatelessWidget {
                 onSelectionChanged: (value) => settings.setTheme(value.first),
               ),
               const SizedBox(height: 20),
-              Text(s.accountSettings, style: context.text.titleMedium?.copyWith(color: titleColor)),
+              Text(s.accountSettings, style: TextStyle(color: titleColor, fontWeight: FontWeight.w700, fontSize: 16, height: 1.3)),
               const SizedBox(height: 8),
               if (!context.watch<AuthController>().isGuest) ...[
                 _Tile(icon: Icons.devices_outlined, title: s.sessionManagement, onTap: () => context.push(sessionsPath)),
                 if (activityPath != null) _Tile(icon: Icons.history, title: s.loginActivity, onTap: () => context.push(activityPath!)),
+                const SizedBox(height: 12),
+                Text(s.security, style: TextStyle(color: titleColor, fontWeight: FontWeight.w700, fontSize: 16, height: 1.3)),
+                const SizedBox(height: 8),
+                _Tile(icon: Icons.fingerprint, title: s.biometricLogin, onTap: () => context.push(biometricPath)),
               ],
               _Tile(icon: Icons.privacy_tip_outlined, title: s.privacyPolicy, onTap: () => context.push('/privacy')),
               _Tile(icon: Icons.article_outlined, title: s.termsOfService, onTap: () => _info(context, s.termsOfService, s.termsBody)),

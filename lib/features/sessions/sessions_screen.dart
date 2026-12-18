@@ -36,9 +36,9 @@ class _SessionsScreenState extends State<SessionsScreen> {
             children: [
               const AppPageHeader(showBell: false),
               const SizedBox(height: 8),
-              Text(s.sessionManagement, style: const TextStyle(color: Color(0xFF11152F), fontWeight: FontWeight.w800, fontSize: 28, height: 1.1)),
+              Text(s.sessionManagement, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 28, height: 1.1)),
               const SizedBox(height: 6),
-              Text(s.sessionsHint, style: const TextStyle(color: Color(0xFF192C52), fontSize: 14.5, height: 1.35)),
+              Text(s.sessionsHint, style: TextStyle(color: context.muted, fontSize: 14.5, height: 1.35)),
               const SizedBox(height: 12),
               Expanded(
                 child: account.loadingSessions && account.sessions.isEmpty

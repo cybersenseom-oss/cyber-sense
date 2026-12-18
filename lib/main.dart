@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/biometric/device_biometrics.dart';
 import 'core/constants/app_config.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/token_store.dart';
@@ -47,6 +48,7 @@ Future<void> main() async {
     memory: memory,
     active: active,
     settings: settings,
+    biometrics: DeviceBiometricAuth(),
   );
   api?.onSessionExpired = auth.forceLogout;
   api?.onGuestExpired = auth.clearGuestLocal;

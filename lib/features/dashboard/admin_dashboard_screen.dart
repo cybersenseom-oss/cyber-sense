@@ -46,7 +46,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           bottom: false,
           child: Stack(
             children: [
-              if (!context.isDark) const Positioned.fill(child: CustomPaint(painter: _AdminBackdropPainter())),
+              Positioned.fill(child: CustomPaint(painter: _AdminBackdropPainter(dark: context.isDark))),
               RefreshIndicator(
                 color: HomeColors.tealDeep,
                 onRefresh: _load,
@@ -284,7 +284,7 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Material(
-      color: data.background,
+      color: context.wash(data.background, data.accent),
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -311,9 +311,9 @@ class _StatCard extends StatelessWidget {
               if (loading)
                 const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
               else
-                Text('${data.value}', style: const TextStyle(color: HomeColors.ink, fontWeight: FontWeight.w800, fontSize: 26, height: 1.1)),
+                Text('${data.value}', style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 26, height: 1.1)),
               const SizedBox(height: 2),
-              Text(data.title, style: const TextStyle(color: HomeColors.ink, fontWeight: FontWeight.w800, fontSize: 15, height: 1.15)),
+              Text(data.title, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 15, height: 1.15)),
               const SizedBox(height: 4),
               Expanded(
                 child: Text(
@@ -465,18 +465,20 @@ class _ErrorLine extends StatelessWidget {
 }
 
 class _AdminBackdropPainter extends CustomPainter {
-  const _AdminBackdropPainter();
+  const _AdminBackdropPainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(Offset(size.width * 1.05, -size.height * 0.02), size.width * 0.55, Paint()..color = const Color(0xFFE5F8F6));
-    canvas.drawCircle(Offset(size.width * 0.92, size.height * 0.08), 5, Paint()..color = const Color(0xFF7EE8DA));
+    canvas.drawCircle(Offset(size.width * 1.05, -size.height * 0.02), size.width * 0.55, Paint()..color = AppColors.decorBlob(dark));
+    canvas.drawCircle(Offset(size.width * 0.92, size.height * 0.08), 5, Paint()..color = AppColors.decorSpark(dark));
     final swoosh = Path()
       ..moveTo(size.width * 0.55, 0)
       ..quadraticBezierTo(size.width * 0.78, size.height * 0.08, size.width, size.height * 0.16);
-    canvas.drawPath(swoosh, Paint()..style = PaintingStyle.stroke..strokeWidth = 18..color = const Color(0xFFD7F6F2)..strokeCap = StrokeCap.round);
+    canvas.drawPath(swoosh, Paint()..style = PaintingStyle.stroke..strokeWidth = 18..color = AppColors.decorBand(dark)..strokeCap = StrokeCap.round);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _AdminBackdropPainter oldDelegate) => oldDelegate.dark != dark;
 }

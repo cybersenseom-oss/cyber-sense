@@ -47,7 +47,7 @@ class _IntelCenterState extends State<IntelCenter> {
           const SizedBox(height: 8),
           Text(s.newsScreenTitle, style: TextStyle(fontFamily: family, color: context.ink, fontWeight: FontWeight.w800, fontSize: 28)),
           const SizedBox(height: 6),
-          Text(s.intelExternal, style: TextStyle(fontFamily: family, color: _navy, fontSize: 13.5, height: 1.35)),
+          Text(s.intelExternal, style: TextStyle(fontFamily: family, color: context.muted, fontSize: 13.5, height: 1.35)),
           const SizedBox(height: 12),
           _Stats(stats: intel.stats),
           const SizedBox(height: 12),
@@ -77,6 +77,8 @@ class _IntelCenterState extends State<IntelCenter> {
     return [
       TextField(
         controller: _search,
+        style: context.fieldStyle(),
+        cursorColor: context.ink,
         onSubmitted: (value) {
           intel.query = value;
           intel.page = 1;
@@ -122,9 +124,9 @@ class _IntelCenterState extends State<IntelCenter> {
         ],
       ),
       if (intel.loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: _teal))),
-      if (intel.error == 'offline') Text(s.intelOffline, style: TextStyle(fontFamily: family, color: _navy)),
+      if (intel.error == 'offline') Text(s.intelOffline, style: TextStyle(fontFamily: family, color: context.muted)),
       if (intel.error == 'failed') Text(s.intelError, style: TextStyle(fontFamily: family, color: const Color(0xFF991B1B))),
-      if (!intel.loading && intel.error == null && intel.articles.isEmpty) Text(s.intelEmpty, style: TextStyle(fontFamily: family, color: _navy)),
+      if (!intel.loading && intel.error == null && intel.articles.isEmpty) Text(s.intelEmpty, style: TextStyle(fontFamily: family, color: context.muted)),
       for (final article in intel.articles) _ArticleTile(article: article, onTap: () => context.push('/app/news/article/${article['id']}')),
       _Pager(
         page: intel.page,
@@ -149,6 +151,8 @@ class _IntelCenterState extends State<IntelCenter> {
     final s = context.s;
     return [
       TextField(
+        style: context.fieldStyle(),
+        cursorColor: context.ink,
         onSubmitted: (value) {
           intel.vulnQuery = value;
           intel.vulnPage = 1;
@@ -157,12 +161,12 @@ class _IntelCenterState extends State<IntelCenter> {
         decoration: _field(context, s.intelSearch),
       ),
       const SizedBox(height: 8),
-      Text(s.intelEpssNote, style: TextStyle(fontFamily: family, color: _navy, fontSize: 12.5, height: 1.35)),
+      Text(s.intelEpssNote, style: TextStyle(fontFamily: family, color: context.muted, fontSize: 12.5, height: 1.35)),
       const SizedBox(height: 8),
       if (intel.loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: _teal))),
-      if (intel.error == 'offline') Text(s.intelOffline, style: TextStyle(fontFamily: family, color: _navy)),
+      if (intel.error == 'offline') Text(s.intelOffline, style: TextStyle(fontFamily: family, color: context.muted)),
       if (intel.error == 'failed') Text(s.intelError, style: TextStyle(fontFamily: family, color: const Color(0xFF991B1B))),
-      if (!intel.loading && intel.error == null && intel.vulnerabilities.isEmpty) Text(s.intelEmpty, style: TextStyle(fontFamily: family, color: _navy)),
+      if (!intel.loading && intel.error == null && intel.vulnerabilities.isEmpty) Text(s.intelEmpty, style: TextStyle(fontFamily: family, color: context.muted)),
       for (final item in intel.vulnerabilities) _VulnTile(item: item, onTap: () => context.push('/app/news/cve/${item['cve_id']}')),
       _Pager(
         page: intel.vulnPage,
@@ -224,15 +228,15 @@ class _IntelArticleScreenState extends State<IntelArticleScreen> {
         children: [
           const AppPageHeader(showBell: false),
           if (_loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: _teal))),
-          if (!_loading && article == null) Padding(padding: const EdgeInsets.only(top: 24), child: Text(_failed ? s.intelError : s.newsMissing, style: TextStyle(fontFamily: family, color: _navy))),
+          if (!_loading && article == null) Padding(padding: const EdgeInsets.only(top: 24), child: Text(_failed ? s.intelError : s.newsMissing, style: TextStyle(fontFamily: family, color: context.muted))),
           if (article != null) ...[
             Text('${article['title']}', style: TextStyle(fontFamily: family, color: context.ink, fontWeight: FontWeight.w800, fontSize: 22, height: 1.25)),
             const SizedBox(height: 8),
             Text('${article['source_name']} · ${_language(s, '${article['original_language']}')} · ${_category(s, '${article['category']}')}', style: TextStyle(fontFamily: family, color: _meta, fontSize: 13)),
             const SizedBox(height: 8),
-            Text(s.intelExternal, style: TextStyle(fontFamily: family, color: _navy, fontSize: 13, height: 1.35)),
+            Text(s.intelExternal, style: TextStyle(fontFamily: family, color: context.muted, fontSize: 13, height: 1.35)),
             const SizedBox(height: 12),
-            Text('${article['description']}', style: TextStyle(fontFamily: family, color: _navy, fontSize: 15, height: 1.45)),
+            Text('${article['description']}', style: TextStyle(fontFamily: family, color: context.muted, fontSize: 15, height: 1.45)),
             const SizedBox(height: 16),
             FilledButton(onPressed: () => _open('${article['article_url']}'), child: Text(s.intelReadMore)),
           ],
@@ -281,7 +285,7 @@ class _IntelCveScreenState extends State<IntelCveScreen> {
         children: [
           const AppPageHeader(showBell: false),
           if (item == null)
-            Padding(padding: const EdgeInsets.only(top: 24), child: Text(_failed ? s.intelError : s.newsMissing, style: TextStyle(fontFamily: family, color: _navy)))
+            Padding(padding: const EdgeInsets.only(top: 24), child: Text(_failed ? s.intelError : s.newsMissing, style: TextStyle(fontFamily: family, color: context.muted)))
           else
             _VulnTile(item: item, onTap: () {}),
         ],
@@ -313,12 +317,12 @@ class _Stats extends StatelessWidget {
           Container(
             width: 104,
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: const Color(0xFFF4FBFA), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: context.fieldFill, borderRadius: BorderRadius.circular(14)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${tile.$2 ?? 0}', style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 18)),
-                Text(tile.$1, style: const TextStyle(color: _navy, fontSize: 11, height: 1.2)),
+                Text(tile.$1, style: TextStyle(color: context.muted, fontSize: 11, height: 1.2)),
               ],
             ),
           ),
@@ -359,7 +363,7 @@ class _ArticleTile extends StatelessWidget {
                   children: [
                     Text('${article['title']}', style: TextStyle(fontFamily: family, color: context.ink, fontWeight: FontWeight.w800, fontSize: 14.5, height: 1.25)),
                     const SizedBox(height: 4),
-                    Text('${article['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: family, color: _navy, fontSize: 12.5, height: 1.3)),
+                    Text('${article['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: family, color: context.muted, fontSize: 12.5, height: 1.3)),
                     const SizedBox(height: 6),
                     Text('${article['source_name']} · ${_category(s, '${article['category']}')} · ${_language(s, '${article['original_language']}')}', style: TextStyle(fontFamily: family, color: _meta, fontSize: 11.5)),
                   ],
@@ -403,7 +407,7 @@ class _VulnTile extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
-              Text('${item['description']}', maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: family, color: _navy, fontSize: 13, height: 1.35)),
+              Text('${item['description']}', maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: family, color: context.muted, fontSize: 13, height: 1.35)),
               const SizedBox(height: 6),
               Text('${s.intelCvss} ${item['cvss_score'] ?? '—'} · ${s.intelEpss} ${epss == null ? '—' : _percent(epss)}', style: TextStyle(fontFamily: family, color: context.ink, fontSize: 12.5, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
@@ -534,7 +538,5 @@ Future<void> _open(String url) async {
   await launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
-const _ink = Color(0xFF11152F);
-const _navy = Color(0xFF192C52);
 const _meta = Color(0xFF747B8D);
 const _teal = Color(0xFF0E6B73);

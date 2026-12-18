@@ -1,0 +1,22 @@
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+extend-exclude = [".venv", "alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "S", "I"]
+ignore = [
+  "E501",  # line length handled separately; existing modules are long
+  "S101",  # assert used as internal invariants in a few helpers
+  "S105",  # false positives on URL constants / JSON keys containing "password"
+  "S314",  # RSS uses defusedxml; keep rule off for residual stdlib mentions
+  "B008",  # FastAPI Depends() in defaults
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S311"]
+"app/core/config.py" = ["S105"]  # documented dev-only placeholder defaults
+
+[tool.bandit]
+exclude_dirs = [".venv", "tests", "alembic"]
+skips = ["B101"]

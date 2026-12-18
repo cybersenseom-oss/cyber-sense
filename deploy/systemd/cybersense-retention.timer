@@ -1,0 +1,13 @@
+# Daily retention dry-run report (no deletes while kill switch is ON).
+# Enable: sudo systemctl enable --now cybersense-retention.timer
+
+[Unit]
+Description=Cyber Sense retention timer
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+Unit=cybersense-retention.service
+
+[Install]
+WantedBy=timers.target

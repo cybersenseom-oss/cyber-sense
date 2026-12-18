@@ -1,0 +1,27 @@
+# Cyber Sense Gmail revoke outbox — oneshot worker
+# Pair with cybersense-gmail-revoke.timer
+# Install:
+#   sudo cp deploy/systemd/cybersense-gmail-revoke.* /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now cybersense-gmail-revoke.timer
+#
+# Prefer staging OAuth clients first. Never log tokens.
+
+[Unit]
+Description=Cyber Sense Gmail revoke outbox worker
+After=network.target postgresql.service cybersense-api.service
+Wants=postgresql.service
+
+[Service]
+Type=oneshot
+User=cybersense
+Group=cybersense
+WorkingDirectory=/opt/cybersense/backend
+EnvironmentFile=/opt/cybersense/backend/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=.
+ExecStart=/opt/cybersense/backend/.venv/bin/python scripts/run_gmail_revoke_worker.py --limit 50
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true

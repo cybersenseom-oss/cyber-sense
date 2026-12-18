@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/biometric/biometric_auth.dart';
+import '../core/biometric/biometric_policy.dart';
+import '../core/network/api_exception.dart';
 import '../core/network/device_label.dart';
 import '../core/storage/token_store.dart';
 import '../data/auth_repository.dart';
@@ -15,17 +18,20 @@ class AuthController extends ChangeNotifier {
     required TokenStore memory,
     required ActiveTokenStore active,
     required SettingsController settings,
+    BiometricAuth? biometrics,
   })  : _repository = repository,
         _persistent = persistent,
         _memory = memory,
         _active = active,
-        _settings = settings;
+        _settings = settings,
+        _biometrics = biometrics;
 
   final AuthRepository _repository;
   final TokenStore _persistent;
   final TokenStore _memory;
   final ActiveTokenStore _active;
   final SettingsController _settings;
+  final BiometricAuth? _biometrics;
 
   bool restored = false;
   bool splashDone = false;
@@ -38,8 +44,12 @@ class AuthController extends ChangeNotifier {
   String? guestToken;
   bool guestConsented = false;
   bool pendingGuestTransfer = false;
+  bool biometricEnabled = false;
+  BiometricReadiness biometricReadiness = BiometricReadiness.unsupported;
+  BiometricKind biometricKind = BiometricKind.none;
 
   bool get ready => restored && splashDone;
+  bool get biometricLoginOffered => biometricEnabled && biometricReadiness == BiometricReadiness.ready;
   bool get isGuest => user == null && guestToken != null;
   bool get isAuthenticated => (user != null && accessToken != null) || (isGuest && guestConsented);
   bool get isAdmin => user?.isAdmin ?? false;
@@ -72,7 +82,132 @@ class AuthController extends ChangeNotifier {
         }
       }
     }
+    try {
+      await refreshBiometricStatus();
+    } catch (_) {}
     restored = true;
+    notifyListeners();
+  }
+
+  Future<void> refreshBiometricStatus() async {
+    final gate = _biometrics;
+    if (gate == null) {
+      biometricEnabled = false;
+      biometricReadiness = BiometricReadiness.unsupported;
+      biometricKind = BiometricKind.none;
+      notifyListeners();
+      return;
+    }
+    try {
+      biometricEnabled = await gate.enabled;
+      biometricReadiness = await gate.readiness();
+      biometricKind = biometricEnabled ? await gate.savedKind() : await gate.kind();
+    } catch (_) {
+      biometricReadiness = BiometricReadiness.unsupported;
+    }
+    notifyListeners();
+  }
+
+  Future<void> enableBiometric({required String reason, required String cancelLabel}) async {
+    final gate = _biometrics;
+    final token = accessToken;
+    if (gate == null || token == null) throw const ApiException(code: 'BIOMETRIC_UNAVAILABLE');
+    final ready = await gate.readiness();
+    biometricReadiness = ready;
+    if (ready == BiometricReadiness.notEnrolled) throw const ApiException(code: 'BIOMETRIC_NOT_ENROLLED');
+    if (ready != BiometricReadiness.ready) throw const ApiException(code: 'BIOMETRIC_UNAVAILABLE');
+    try {
+      await gate.confirm(reason: reason, cancelLabel: cancelLabel);
+    } on BiometricPromptException catch (error) {
+      throw ApiException(code: error.code);
+    }
+    final previous = await gate.sessionId;
+    final issued = await _repository.enableBiometric(accessToken: token, deviceName: deviceLabel());
+    if (issued.refreshToken.isEmpty || issued.sessionId.isEmpty) {
+      throw const ApiException(code: 'BIOMETRIC_FAILED');
+    }
+    try {
+      await gate.protect(issued.refreshToken, reason: reason, cancelLabel: cancelLabel);
+      await gate.remember(sessionId: issued.sessionId, kind: await gate.kind());
+    } catch (error) {
+      try {
+        await _repository.disableBiometric(accessToken: token, sessionId: issued.sessionId);
+      } catch (_) {}
+      try {
+        await gate.deleteSecret();
+      } catch (_) {}
+      try {
+        await gate.forget();
+      } catch (_) {}
+      if (error is BiometricPromptException) throw ApiException(code: error.code);
+      throw const ApiException(code: 'BIOMETRIC_FAILED');
+    }
+    if (previous != null && previous.isNotEmpty && previous != issued.sessionId) {
+      try {
+        await _repository.disableBiometric(accessToken: token, sessionId: previous);
+      } catch (_) {}
+    }
+    biometricEnabled = true;
+    biometricKind = await gate.savedKind();
+    notifyListeners();
+  }
+
+  Future<void> disableBiometric({required String reason, required String cancelLabel}) async {
+    final gate = _biometrics;
+    final token = accessToken;
+    if (gate == null || token == null) throw const ApiException(code: 'BIOMETRIC_UNAVAILABLE');
+    final ready = await gate.readiness();
+    if (ready == BiometricReadiness.ready) {
+      try {
+        await gate.confirm(reason: reason, cancelLabel: cancelLabel);
+      } on BiometricPromptException catch (error) {
+        throw ApiException(code: error.code);
+      }
+    }
+    final session = await gate.sessionId;
+    if (session != null && session.isNotEmpty) {
+      await _repository.disableBiometric(accessToken: token, sessionId: session);
+    }
+    await _dropBiometricLocal();
+  }
+
+  Future<void> signInWithBiometric({required String reason, required String cancelLabel}) async {
+    final gate = _biometrics;
+    if (gate == null) throw const ApiException(code: 'BIOMETRIC_UNAVAILABLE');
+    final ready = await gate.readiness();
+    biometricReadiness = ready;
+    if (!await gate.enabled) throw const ApiException(code: 'BIOMETRIC_UNAVAILABLE');
+    if (ready == BiometricReadiness.notEnrolled) throw const ApiException(code: 'BIOMETRIC_NOT_ENROLLED');
+    if (ready != BiometricReadiness.ready) throw const ApiException(code: 'BIOMETRIC_UNAVAILABLE');
+    late final String secret;
+    try {
+      secret = await gate.reveal(reason: reason, cancelLabel: cancelLabel);
+    } on BiometricPromptException catch (error) {
+      if (error.code == 'BIOMETRIC_ENROLLMENT_CHANGED') await _dropBiometricLocal();
+      throw ApiException(code: error.code);
+    }
+    try {
+      final result = await _repository.biometricLogin(refreshToken: secret, deviceName: deviceLabel());
+      await _adopt(result, persist: false);
+    } on ApiException catch (error) {
+      if (error.code == 'SESSION_EXPIRED' || error.code == 'UNAUTHORIZED' || error.code == 'ACCOUNT_BANNED' || error.code == 'ACCOUNT_INACTIVE') {
+        await _dropBiometricLocal();
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _dropBiometricLocal() async {
+    final gate = _biometrics;
+    biometricEnabled = false;
+    if (gate != null) {
+      try {
+        await gate.deleteSecret();
+      } catch (_) {}
+      try {
+        await gate.forget();
+      } catch (_) {}
+    }
     notifyListeners();
   }
 
@@ -194,6 +329,7 @@ class AuthController extends ChangeNotifier {
       throw StateError('No reset token');
     }
     await _repository.resetPassword(resetToken: token, newPassword: newPassword);
+    await _dropBiometricLocal();
   }
 
   /// Drop the reset proof after the screen has navigated away.
@@ -215,6 +351,7 @@ class AuthController extends ChangeNotifier {
     final token = accessToken;
     if (token == null) return;
     await _repository.changePassword(accessToken: token, currentPassword: currentPassword, newPassword: newPassword);
+    await _dropBiometricLocal();
   }
 
   Future<void> acceptPrivacy() async {
@@ -271,6 +408,7 @@ class AuthController extends ChangeNotifier {
     final token = accessToken;
     if (token == null) return;
     await _repository.deleteAccount(token);
+    await _dropBiometricLocal();
     await forceLogout();
   }
 
@@ -295,13 +433,16 @@ class AuthController extends ChangeNotifier {
     await forceLogout();
   }
 
-  Future<void> _adopt(AuthResult result) async {
+  Future<void> _adopt(AuthResult result, {bool? persist}) async {
     final access = result.accessToken;
     final refresh = result.refreshToken;
     final profile = result.user;
-    if (access == null || refresh == null || profile == null) return;
-    final target = remember ? _persistent : _memory;
-    final other = remember ? _memory : _persistent;
+    if (access == null || refresh == null || profile == null) {
+      throw const ApiException(code: 'SESSION_EXPIRED');
+    }
+    final keep = persist ?? remember;
+    final target = keep ? _persistent : _memory;
+    final other = keep ? _memory : _persistent;
     _active.current = target;
     await target.save(access: access, refresh: refresh);
     await other.clear();

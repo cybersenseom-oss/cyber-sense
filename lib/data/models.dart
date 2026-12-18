@@ -145,6 +145,13 @@ class OtpChallenge {
   }
 }
 
+class BiometricEnrollment {
+  const BiometricEnrollment({required this.refreshToken, required this.sessionId});
+
+  final String refreshToken;
+  final String sessionId;
+}
+
 class AuthResult {
   const AuthResult({
     this.accessToken,

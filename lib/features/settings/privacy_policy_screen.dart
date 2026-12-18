@@ -4,85 +4,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../config/theme/app_colors.dart';
 import '../../core/extensions/context_x.dart';
-import '../../core/utils/messages.dart';
 import '../../core/widgets/brand.dart';
-import '../../core/widgets/cs_layout.dart';
 import '../../state/auth_controller.dart';
-import '../../state/settings_controller.dart';
 
-class PrivacyPolicyScreen extends StatefulWidget {
+const _privacyContact = 'cybersenseom@gmail.com';
+
+class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
-  @override
-  State<PrivacyPolicyScreen> createState() => _PrivacyPolicyScreenState();
-}
-
-class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
-  bool _agreed = false;
-  bool _saving = false;
-
-  void _leave() {
+  void _leave(BuildContext context) {
     if (context.canPop()) {
       context.pop();
       return;
     }
     final admin = context.read<AuthController>().isAdmin;
     context.go(admin ? '/admin/settings' : '/app/account/settings');
-  }
-
-  Future<void> _accept() async {
-    if (_saving || !_agreed) return;
-    final auth = context.read<AuthController>();
-    final settings = context.read<SettingsController>();
-    final s = context.s;
-    final required = auth.isGuest || auth.user?.privacyAccepted != true;
-    setState(() => _saving = true);
-    try {
-      await auth.acceptPrivacy();
-      await settings.acceptPrivacy();
-      if (auth.guestToken != null && auth.user != null && mounted) {
-        final move = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(s.guestTransferTitle),
-            content: Text(s.guestTransferBody),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(s.guestTransferNo)),
-              TextButton(onPressed: () => Navigator.pop(context, true), child: Text(s.guestTransferYes)),
-            ],
-          ),
-        );
-        if (move == true) {
-          await auth.transferGuestScans();
-        } else {
-          await auth.forgetGuestToken();
-        }
-      }
-    } catch (error) {
-      if (mounted) showAppMessage(context, messageFor(s, error), error: true);
-      return;
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-    if (!mounted) return;
-    if (!required && context.canPop()) {
-      context.pop();
-      return;
-    }
-    context.go(auth.isAdmin ? '/admin/home' : '/app/home');
-  }
-
-  Future<void> _decline() async {
-    final auth = context.read<AuthController>();
-    if (auth.user?.privacyAccepted == true) {
-      _leave();
-      return;
-    }
-    await auth.declinePrivacy();
-    if (!mounted) return;
-    context.go('/welcome');
   }
 
   @override
@@ -95,6 +35,8 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
 
     final sections = [
       (s.privacyCollectTitle, s.privacyCollectBody),
+      (s.privacyEmailTitle, s.privacyEmailBody),
+      (s.privacyLinkTitle, s.privacyLinkBody),
       (s.privacyUseTitle, s.privacyUseBody),
       (s.privacyRetentionTitle, s.privacyRetentionBody),
       (s.privacyShareTitle, s.privacyShareBody),
@@ -107,7 +49,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
         backgroundColor: context.page,
         body: Stack(
           children: [
-            if (!context.isDark) const Positioned.fill(child: CustomPaint(painter: _PrivacyBackdropPainter())),
+            Positioned.fill(child: CustomPaint(painter: _PrivacyBackdropPainter(dark: context.isDark))),
             SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -115,6 +57,13 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                   return ListView(
                     padding: EdgeInsets.fromLTRB(pad, 8, pad, 28),
                     children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: IconButton(
+                          onPressed: () => _leave(context),
+                          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: context.ink),
+                        ),
+                      ),
                       const Center(child: ShieldEyeMark(size: 48)),
                       const SizedBox(height: 8),
                       Text('Cyber Sense', textAlign: TextAlign.center, style: style(size: 18, weight: FontWeight.w700, height: 1.1)),
@@ -128,39 +77,23 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                         const SizedBox(height: 4),
                         Text(section.$2, style: style(size: 14, weight: FontWeight.w400, height: 1.4)),
                         const SizedBox(height: 12),
-                        const Divider(height: 1, thickness: 1, color: _PrivacyColors.line),
+                        Divider(height: 1, thickness: 1, color: context.isDark ? AppColors.darkDivider : _PrivacyColors.line),
                         const SizedBox(height: 12),
                       ],
+                      Text(s.privacyContactTitle, style: style(size: 15.5, weight: FontWeight.w800, height: 1.25)),
+                      const SizedBox(height: 4),
+                      Text(s.privacyContactBody, style: style(size: 14, weight: FontWeight.w400, height: 1.4)),
                       const SizedBox(height: 8),
-                      InkWell(
-                        onTap: () => setState(() => _agreed = !_agreed),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            _AgreeBox(checked: _agreed),
-                            const SizedBox(width: 10),
-                            Expanded(child: Text(s.privacyAgree, style: style(size: 14, weight: FontWeight.w400, height: 1.3))),
-                          ],
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          onPressed: () => launchUrl(Uri(scheme: 'mailto', path: _privacyContact), mode: LaunchMode.externalApplication),
+                          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                          child: Text(
+                            '${s.privacyContactEmailLabel}: $_privacyContact',
+                            style: style(size: 14, weight: FontWeight.w700, color: const Color(0xFF12A8A0)),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 22),
-                      _PillButton(
-                        label: s.privacyAccept,
-                        enabled: _agreed,
-                        filled: true,
-                        onPressed: _agreed && !_saving ? _accept : null,
-                        style: style(size: 17, weight: FontWeight.w700, height: 1, color: Colors.white),
-                      ),
-                      const SizedBox(height: 12),
-                      if (context.watch<AuthController>().isGuest && !context.watch<AuthController>().guestConsented)
-                        TextButton(onPressed: () => context.push('/signup'), child: Text(s.guestCreateAccount, style: style(size: 15, weight: FontWeight.w700, height: 1, color: _PrivacyColors.teal))),
-                      _PillButton(
-                        label: s.privacyDecline,
-                        enabled: true,
-                        filled: false,
-                        onPressed: _decline,
-                        style: style(size: 17, weight: FontWeight.w700, height: 1, color: _PrivacyColors.teal),
                       ),
                     ],
                   );
@@ -175,81 +108,18 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
 }
 
 class _PrivacyColors {
-  static const ink = Color(0xFF111426);
-  static const teal = Color(0xFF0B9F91);
   static const line = Color(0xFFE6E6E8);
-  static const box = Color(0xFF99999F);
-}
-
-class _AgreeBox extends StatelessWidget {
-  const _AgreeBox({required this.checked});
-
-  final bool checked;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: checked ? _PrivacyColors.teal : _PrivacyColors.box, width: 1.6),
-      ),
-      child: checked ? const Icon(Icons.check_rounded, size: 16, color: _PrivacyColors.teal) : null,
-    );
-  }
-}
-
-class _PillButton extends StatelessWidget {
-  const _PillButton({required this.label, required this.enabled, required this.filled, required this.onPressed, required this.style});
-
-  final String label;
-  final bool enabled;
-  final bool filled;
-  final VoidCallback? onPressed;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final child = Center(child: Text(label, style: style));
-    return SizedBox(
-      height: 52,
-      width: double.infinity,
-      child: filled
-          ? DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(28),
-                gradient: LinearGradient(
-                  colors: enabled ? const [Color(0xFF16B9A5), Color(0xFF079C8D)] : const [Color(0xFFB7E4DE), Color(0xFFA9D5CF)],
-                ),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(onTap: onPressed, borderRadius: BorderRadius.circular(28), child: child),
-              ),
-            )
-          : OutlinedButton(
-              onPressed: onPressed,
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: _PrivacyColors.teal, width: 1.6),
-                shape: const StadiumBorder(),
-                backgroundColor: context.card,
-              ),
-              child: child,
-            ),
-    );
-  }
 }
 
 class _PrivacyBackdropPainter extends CustomPainter {
-  const _PrivacyBackdropPainter();
+  const _PrivacyBackdropPainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.02), size.width * 0.38, Paint()..color = const Color(0xFFE9FBFA));
-    canvas.drawCircle(Offset(size.width * 1.05, size.height * 0.06), size.width * 0.28, Paint()..color = const Color(0xFFF3FBFE));
+    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.02), size.width * 0.38, Paint()..color = AppColors.decorBlob(dark));
+    canvas.drawCircle(Offset(size.width * 1.05, size.height * 0.06), size.width * 0.28, Paint()..color = AppColors.decorMist(dark));
     canvas.drawArc(
       Rect.fromCircle(center: Offset(size.width * 0.08, 0), radius: size.width * 0.42),
       0,
@@ -258,10 +128,10 @@ class _PrivacyBackdropPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 18
-        ..color = const Color(0xFFF7FEFD),
+        ..color = AppColors.decorBandSoft(dark),
     );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _PrivacyBackdropPainter oldDelegate) => oldDelegate.dark != dark;
 }

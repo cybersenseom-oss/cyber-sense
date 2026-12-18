@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/biometric/biometric_policy.dart';
 import '../../core/extensions/context_x.dart';
 import '../../core/utils/english_text.dart';
 import '../../core/utils/gmail_address.dart';
@@ -22,7 +23,7 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -35,13 +36,18 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final settings = context.read<SettingsController>();
     if (settings.rememberedEmail != null) settings.setRememberedEmail(null);
     _enter.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AuthController>().refreshBiometricStatus();
+    });
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _enter.dispose();
     _email.dispose();
     _password.dispose();
@@ -49,23 +55,51 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      context.read<AuthController>().refreshBiometricStatus();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = context.s;
+    final auth = context.watch<AuthController>();
     final validators = AppValidators(s);
     final family = Theme.of(context).textTheme.bodyLarge?.fontFamily;
     TextStyle type(double size, FontWeight weight, Color color, {double height = 1.25, double letterSpacing = 0}) {
       return TextStyle(fontFamily: family, fontSize: size, fontWeight: weight, color: color, height: height, letterSpacing: letterSpacing);
     }
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: MintColors.background),
-      child: Theme(
-        data: mintFormTheme(Theme.of(context)),
-        child: Scaffold(
-          backgroundColor: MintColors.background,
+    final dark = context.isDark;
+    final ink = dark ? const Color(0xFFF7FFFE) : MintColors.navy;
+    final muted = dark ? const Color(0xFFD7F5F2) : MintColors.secondary;
+    final link = dark ? const Color(0xFFF7FFFE) : MintColors.teal;
+    final fieldFill = dark ? const Color(0xFF1A8F8A) : Colors.white;
+    final fieldBorder = dark ? const Color(0xFFB7EFE8) : const Color(0xFFE1EEEE);
+    final fieldShape = OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: fieldBorder));
+    final formTheme = dark
+        ? Theme.of(context).copyWith(
+            inputDecorationTheme: Theme.of(context).inputDecorationTheme.copyWith(
+              filled: true,
+              fillColor: fieldFill,
+              border: fieldShape,
+              enabledBorder: fieldShape,
+              focusedBorder: fieldShape.copyWith(borderSide: const BorderSide(color: Color(0xFFF7FFFE), width: 1.4)),
+            ),
+          )
+        : mintFormTheme(Theme.of(context));
+    return Theme(
+      data: formTheme,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+      value: dark
+          ? SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: const Color(0xFF0E6B73))
+          : SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: MintColors.background),
+      child: Scaffold(
+          backgroundColor: dark ? const Color(0xFF0E6B73) : MintColors.background,
           resizeToAvoidBottomInset: true,
           body: Stack(
             children: [
-              const Positioned.fill(child: CustomPaint(painter: _LoginFieldPainter())),
+              Positioned.fill(child: CustomPaint(painter: _LoginFieldPainter(dark: dark))),
               SafeArea(
                 child: FadeTransition(
                   opacity: _fade,
@@ -81,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                               context.go('/welcome');
                             }
                           },
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: MintColors.navy),
+                          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: ink),
                         ),
                       ),
                       Expanded(
@@ -99,14 +133,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.ellipsis,
-                                style: type(22, FontWeight.w700, MintColors.navy, height: 1.1, letterSpacing: -0.2),
+                                style: type(22, FontWeight.w700, ink, height: 1.1, letterSpacing: -0.2),
                               ),
                               const SizedBox(height: 26),
                               Text(
                                 s.loginHeading,
                                 textAlign: TextAlign.start,
                                 softWrap: true,
-                                style: type(28, FontWeight.w700, MintColors.navy, height: 1.15, letterSpacing: -0.3),
+                                style: type(28, FontWeight.w700, ink, height: 1.15, letterSpacing: -0.3),
                               ),
                               const SizedBox(height: 22),
                               // Match Create Account email field exactly (floating label + fixed domain).
@@ -121,7 +155,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                   validator: (value) => validators.email(gmailAddress(value)),
                                   prefix: const Icon(Icons.mail_outline),
                                   suffixText: accountEmailDomain,
-                                  suffixStyle: const TextStyle(color: MintColors.navy, fontWeight: FontWeight.w600),
+                                  suffixStyle: context.fieldStyle(color: ink),
+                                  textColor: ink,
                                   inputFormatters: [const GmailLocalFormatter(), englishGmailLocalFormatter],
                                   autocorrect: false,
                                   enableSuggestions: false,
@@ -144,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                   onPressed: () => setState(() => _hidePassword = !_hidePassword),
                                   icon: Icon(
                                     _hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                    color: MintColors.secondary,
+                                    color: muted,
                                   ),
                                 ),
                               ),
@@ -170,7 +205,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                       maxLines: 1,
                                       softWrap: false,
                                       overflow: TextOverflow.ellipsis,
-                                      style: type(16, FontWeight.w400, MintColors.navy, height: 1.2),
+                                      style: type(16, FontWeight.w400, ink, height: 1.2),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -180,7 +215,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                       child: TextButton(
                                         onPressed: _loading ? null : () => context.push('/forgot-password'),
                                         style: TextButton.styleFrom(
-                                          foregroundColor: MintColors.teal,
+                                          foregroundColor: link,
                                           padding: const EdgeInsets.symmetric(horizontal: 2),
                                           minimumSize: Size.zero,
                                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -191,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                           maxLines: 1,
                                           softWrap: false,
                                           overflow: TextOverflow.ellipsis,
-                                          style: type(16, FontWeight.w400, MintColors.teal, height: 1.2),
+                                          style: type(16, FontWeight.w400, link, height: 1.2),
                                         ),
                                       ),
                                     ),
@@ -208,6 +243,24 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 labelStyle: type(20, FontWeight.w600, Colors.white, height: 1.1),
                                 onPressed: _submit,
                               ),
+                              if (auth.biometricLoginOffered) ...[
+                                const SizedBox(height: 8),
+                                TextButton.icon(
+                                  onPressed: _loading ? null : _biometric,
+                                  icon: Icon(auth.biometricKind == BiometricKind.face ? Icons.face_retouching_natural : Icons.fingerprint, color: link),
+                                  label: Text(
+                                    auth.biometricKind == BiometricKind.face ? s.signInWithFace : s.signInWithFingerprint,
+                                    style: type(16, FontWeight.w600, link, height: 1.2),
+                                  ),
+                                ),
+                              ] else if (auth.biometricEnabled) ...[
+                                const SizedBox(height: 12),
+                                Text(
+                                  auth.biometricReadiness == BiometricReadiness.notEnrolled ? s.biometricNotEnrolled : s.biometricUnavailable,
+                                  textAlign: TextAlign.center,
+                                  style: type(14, FontWeight.w500, muted, height: 1.3),
+                                ),
+                              ],
                               const SizedBox(height: 22),
                               Wrap(
                                 alignment: WrapAlignment.center,
@@ -217,12 +270,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                     s.dontHaveAccount,
                                     textAlign: TextAlign.center,
                                     softWrap: true,
-                                    style: type(17, FontWeight.w400, MintColors.secondary, height: 1.2),
+                                    style: type(17, FontWeight.w400, muted, height: 1.2),
                                   ),
                                   TextButton(
                                     onPressed: _loading ? null : () => context.push('/signup'),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: MintColors.teal,
+                                      style: TextButton.styleFrom(
+                                      foregroundColor: link,
                                       padding: const EdgeInsets.symmetric(horizontal: 6),
                                       minimumSize: Size.zero,
                                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -233,7 +286,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                       maxLines: 1,
                                       softWrap: false,
                                       overflow: TextOverflow.ellipsis,
-                                      style: type(17, FontWeight.w600, MintColors.teal, height: 1.2),
+                                      style: type(17, FontWeight.w600, link, height: 1.2),
                                     ),
                                   ),
                                 ],
@@ -265,6 +318,19 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       if (mounted) context.push('/otp');
     } catch (error) {
       if (mounted) showAppMessage(context, messageFor(context.s, error), error: true);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _biometric() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    final s = context.s;
+    try {
+      await context.read<AuthController>().signInWithBiometric(reason: s.biometricPromptSignIn, cancelLabel: s.cancel);
+    } catch (error) {
+      if (mounted) showAppMessage(context, messageFor(s, error), error: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -302,13 +368,17 @@ class _MintInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = context.isDark;
     const radius = BorderRadius.all(Radius.circular(20));
-    const border = OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: Color(0xFFE1EEEE)));
+    final border = OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide(color: dark ? const Color(0xFFB7EFE8) : const Color(0xFFE1EEEE)),
+    );
     final lockSmart = suffix != null;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: [BoxShadow(color: const Color(0xFF159F9F).withValues(alpha: 0.06), blurRadius: 14, offset: const Offset(0, 6))],
+        boxShadow: [BoxShadow(color: const Color(0xFF159F9F).withValues(alpha: dark ? 0.18 : 0.06), blurRadius: 14, offset: const Offset(0, 6))],
       ),
       child: TextFormField(
         controller: controller,
@@ -324,15 +394,16 @@ class _MintInput extends StatelessWidget {
         inputFormatters: inputFormatters,
         onFieldSubmitted: onSubmitted,
         textAlign: TextAlign.start,
-        style: TextStyle(fontFamily: fontFamily, color: MintColors.navy, fontWeight: FontWeight.w500, fontSize: 17, height: 1.2),
+        cursorColor: MintColors.teal,
+        style: context.fieldStyle(size: 17, color: dark ? const Color(0xFFF7FFFE) : MintColors.navy),
         decoration: InputDecoration(
           hintText: hint,
           hintMaxLines: 1,
-          hintStyle: TextStyle(fontFamily: fontFamily, color: MintColors.secondary, fontWeight: FontWeight.w400, fontSize: 17, height: 1.2),
-          prefixIcon: Icon(icon, color: MintColors.secondary),
+          hintStyle: TextStyle(fontFamily: fontFamily, color: dark ? const Color(0xFFD7F5F2) : MintColors.secondary, fontWeight: FontWeight.w400, fontSize: 17, height: 1.2),
+          prefixIcon: Icon(icon, color: dark ? const Color(0xFFD7F5F2) : MintColors.secondary),
           suffixIcon: suffix,
           filled: true,
-          fillColor: Colors.white,
+          fillColor: dark ? const Color(0xFF1A8F8A) : Colors.white,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
           border: border,
           enabledBorder: border,
@@ -346,23 +417,32 @@ class _MintInput extends StatelessWidget {
 }
 
 class _LoginFieldPainter extends CustomPainter {
-  const _LoginFieldPainter();
+  const _LoginFieldPainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
+    final top = dark ? const Color(0xFF128A84) : const Color(0xFFF5FBFC);
+    final bottom = dark ? const Color(0xFF0C5E62) : const Color(0xFFEAF8F7);
+    final glowColor = dark ? const Color(0xFF3DCFC6) : const Color(0xFFDDF5F3);
+    final lineColor = dark ? const Color(0xFFD8FFF8) : const Color(0xFFB7E0DD);
+    final lineSoft = dark ? const Color(0xFFB7F0EA) : const Color(0xFFD3EEEC);
+    final lineLow = dark ? const Color(0xFF8FE0D8) : const Color(0xFFC3E6E4);
+    final halo = dark ? const Color(0xFFD5F7F3) : const Color(0xFFD5F3F1);
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFF5FBFC), Color(0xFFEAF8F7)],
+          colors: [top, bottom],
         ).createShader(rect),
     );
     final glow = Paint()
       ..shader = RadialGradient(
-        colors: [const Color(0xFFDDF5F3).withValues(alpha: 0.95), const Color(0xFFDDF5F3).withValues(alpha: 0)],
+        colors: [glowColor.withValues(alpha: 0.95), glowColor.withValues(alpha: 0)],
       ).createShader(Rect.fromCircle(center: Offset(size.width * 1.05, -size.height * 0.02), radius: size.width * 0.62));
     canvas.drawCircle(Offset(size.width * 1.05, -size.height * 0.02), size.width * 0.62, glow);
 
@@ -370,14 +450,14 @@ class _LoginFieldPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.3
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFB7E0DD);
+      ..color = lineColor;
     canvas.drawArc(Rect.fromCircle(center: Offset(size.width * 1.15, size.height * 0.02), radius: size.width * 0.55), 1.6, 1.3, false, line);
-    canvas.drawArc(Rect.fromCircle(center: Offset(size.width * 1.2, size.height * 0.06), radius: size.width * 0.72), 1.7, 1.15, false, line..color = const Color(0xFFD3EEEC));
-    canvas.drawArc(Rect.fromCircle(center: Offset(-size.width * 0.15, size.height * 0.92), radius: size.width * 0.42), 5.2, 1.2, false, line..color = const Color(0xFFC3E6E4));
+    canvas.drawArc(Rect.fromCircle(center: Offset(size.width * 1.2, size.height * 0.06), radius: size.width * 0.72), 1.7, 1.15, false, line..color = lineSoft);
+    canvas.drawArc(Rect.fromCircle(center: Offset(-size.width * 0.15, size.height * 0.92), radius: size.width * 0.42), 5.2, 1.2, false, line..color = lineLow);
 
     void dot(double x, double y) {
       final at = Offset(size.width * x, size.height * y);
-      canvas.drawCircle(at, 7, Paint()..color = const Color(0xFFD5F3F1));
+      canvas.drawCircle(at, 7, Paint()..color = halo);
       canvas.drawCircle(at, 3, Paint()..color = const Color(0xFF2AA2B0));
     }
 
@@ -386,5 +466,5 @@ class _LoginFieldPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _LoginFieldPainter oldDelegate) => oldDelegate.dark != dark;
 }

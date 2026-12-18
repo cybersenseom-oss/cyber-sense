@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -18,16 +19,30 @@ class AppTheme {
     ).copyWith(
       primary: AppColors.primary,
       onPrimary: Colors.white,
+      primaryContainer: isLight ? const Color(0xFFE7F6F4) : AppColors.darkTint,
+      onPrimaryContainer: isLight ? AppColors.lightTextPrimary : Colors.white,
       secondary: AppColors.accent,
       onSecondary: Colors.white,
+      secondaryContainer: isLight ? const Color(0xFFE7F6F4) : AppColors.primary,
+      onSecondaryContainer: isLight ? AppColors.lightTextPrimary : Colors.white,
       surface: isLight ? AppColors.lightSurface : AppColors.darkSurface,
       onSurface: isLight ? AppColors.lightTextPrimary : AppColors.darkTextPrimary,
+      onSurfaceVariant: isLight ? AppColors.lightTextSecondary : const Color(0xFFD1D5DB),
+      surfaceDim: isLight ? AppColors.lightScaffold : AppColors.darkScaffold,
+      surfaceBright: isLight ? Colors.white : const Color(0xFF1A3A3E),
+      surfaceContainerLowest: isLight ? Colors.white : AppColors.darkScaffold,
+      surfaceContainerLow: isLight ? Colors.white : AppColors.darkSurface,
+      surfaceContainer: isLight ? const Color(0xFFF7FAFA) : AppColors.darkCard,
+      surfaceContainerHigh: isLight ? const Color(0xFFF3F7F7) : const Color(0xFF1A3A3E),
+      surfaceContainerHighest: isLight ? const Color(0xFFE7EEEE) : const Color(0xFF1F454A),
       error: AppColors.error,
       onError: Colors.white,
       outline: isLight ? AppColors.lightInputBorder : AppColors.darkInputBorder,
+      outlineVariant: isLight ? AppColors.lightDivider : AppColors.darkDivider,
     );
 
     final text = _textTheme(family, scheme.onSurface, isLight ? AppColors.lightTextSecondary : AppColors.darkTextSecondary);
+    final ink = isLight ? AppColors.lightTextPrimary : AppColors.darkTextPrimary;
 
     return ThemeData(
       useMaterial3: true,
@@ -37,6 +52,36 @@ class AppTheme {
       textTheme: text,
       fontFamily: family,
       splashFactory: InkSparkle.splashFactory,
+      cupertinoOverrideTheme: CupertinoThemeData(
+        brightness: brightness,
+        applyThemeToAll: true,
+        primaryColor: AppColors.primary,
+        textTheme: CupertinoTextThemeData(
+          primaryColor: ink,
+          textStyle: TextStyle(fontFamily: family, color: ink, fontSize: 16),
+        ),
+      ),
+      iconTheme: IconThemeData(color: ink),
+      listTileTheme: ListTileThemeData(
+        iconColor: ink,
+        textColor: ink,
+        titleTextStyle: text.titleMedium?.copyWith(color: ink),
+        subtitleTextStyle: text.bodyMedium?.copyWith(color: isLight ? AppColors.lightTextSecondary : AppColors.darkTextSecondary),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          backgroundColor: isLight ? Colors.white : AppColors.darkSurface,
+          selectedBackgroundColor: isLight ? const Color(0xFFE7F6F4) : AppColors.primary,
+          foregroundColor: ink,
+          selectedForegroundColor: isLight ? ink : Colors.white,
+          side: BorderSide(color: isLight ? AppColors.lightDivider : AppColors.darkDivider),
+        ),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.primary,
+        selectionColor: AppColors.primary.withValues(alpha: 0.28),
+        selectionHandleColor: AppColors.primary,
+      ),
       appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,

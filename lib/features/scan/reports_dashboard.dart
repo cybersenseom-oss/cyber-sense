@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/theme/app_colors.dart';
 import '../../core/extensions/context_x.dart';
 import '../../core/scan/transparent_results.dart';
 import '../../core/widgets/app_chrome.dart';
@@ -38,7 +39,7 @@ class _ReportsDashboardState extends State<ReportsDashboard> {
     final s = context.s;
     final type = _ReportType(context);
     final records = _visible(context.watch<ScanController>().records);
-    final threats = records.where((item) => item.level != 'low').length;
+    final threats = records.where(_countsAsThreat).length;
     final safe = records.where((item) => item.level == 'low').length;
     final emails = records.where((item) => item.kind == 'email').length;
     final buckets = _buckets(records);
@@ -46,12 +47,12 @@ class _ReportsDashboardState extends State<ReportsDashboard> {
     final base = _reportsBase(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: context.overlay,
       child: Scaffold(
         backgroundColor: context.page,
         body: Stack(
           children: [
-            const Positioned.fill(child: CustomPaint(painter: _ReportWavePainter())),
+            Positioned.fill(child: CustomPaint(painter: _ReportWavePainter(dark: context.isDark))),
             SafeArea(
               bottom: false,
               child: ListView(
@@ -426,7 +427,7 @@ class _TrendCard extends StatelessWidget {
       final day = DateTime.now().subtract(Duration(days: 6 - index));
       final start = DateTime(day.year, day.month, day.day);
       final end = start.add(const Duration(days: 1));
-      final count = records.where((item) => !item.createdAt.isBefore(start) && item.createdAt.isBefore(end) && item.level != 'low').length;
+      final count = records.where((item) => !item.createdAt.isBefore(start) && item.createdAt.isBefore(end) && _countsAsThreat(item)).length;
       return (start, count);
     });
     final maxCount = days.fold<int>(1, (max, item) => math.max(max, item.$2));
@@ -520,7 +521,7 @@ class _RecentCard extends StatelessWidget {
           else
             for (var i = 0; i < records.length; i++) ...[
               _RecentRow(record: records[i], onTap: () => onOpen(records[i])),
-              if (i != records.length - 1) const Divider(height: 1, color: Color(0xFFEEF2F6)),
+              if (i != records.length - 1) Divider(height: 1, color: context.isDark ? const Color(0xFF234448) : const Color(0xFFEEF2F6)),
             ],
         ],
       ),
@@ -546,7 +547,7 @@ class _RecentRow extends StatelessWidget {
         child: Row(
           children: [
             Material(
-              color: email ? const Color(0xFFF1EEFF) : const Color(0xFFEAF3FF),
+              color: context.wash(email ? const Color(0xFFF1EEFF) : const Color(0xFFEAF3FF), email ? const Color(0xFF7C6BF2) : const Color(0xFF3B82F6)),
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -569,7 +570,7 @@ class _RecentRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            _StatusChip(level: record.level),
+            _StatusChip(level: isPrivateBlock(record) ? 'blocked' : record.level),
             Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left : Icons.chevron_right_rounded, size: 18, color: const Color(0xFFB0B8C6)),
           ],
         ),
@@ -586,11 +587,13 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.s;
+    final blocked = level == 'blocked';
     final unknown = level == 'unknown';
-    final threat = level != 'low' && !unknown;
-    final color = unknown ? const Color(0xFF6B7280) : threat ? const Color(0xFFE2556A) : const Color(0xFF1FA971);
-    final background = unknown ? const Color(0xFFF3F4F6) : threat ? const Color(0xFFFDECEE) : const Color(0xFFE7F8EF);
-    final label = unknown ? s.reportsChipUnknown : threat ? s.reportsChipPhishing : s.reportsChipSafe;
+    final threat = level != 'low' && !unknown && !blocked;
+    final color = blocked ? const Color(0xFF1D4E89) : unknown ? const Color(0xFF6B7280) : threat ? const Color(0xFFE2556A) : const Color(0xFF1FA971);
+    final pastel = blocked ? const Color(0xFFE8F1FB) : unknown ? const Color(0xFFF3F4F6) : threat ? const Color(0xFFFDECEE) : const Color(0xFFE7F8EF);
+    final background = context.wash(pastel, color);
+    final label = blocked ? s.reportsChipBlocked : unknown ? s.reportsChipUnknown : threat ? s.reportsChipPhishing : s.reportsChipSafe;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(12)),
@@ -617,7 +620,7 @@ class _StatTile extends StatelessWidget {
     final family = Theme.of(context).textTheme.bodyLarge?.fontFamily;
     return Expanded(
       child: Material(
-        color: background,
+        color: context.wash(background, color),
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
@@ -804,26 +807,28 @@ class _DonutPainter extends CustomPainter {
 }
 
 class _ReportWavePainter extends CustomPainter {
-  const _ReportWavePainter();
+  const _ReportWavePainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.03), size.width * 0.38, Paint()..color = const Color(0xFFEAFBFC));
-    canvas.drawCircle(Offset(size.width * 0.9, size.height * 0.12), 4, Paint()..color = const Color(0xFF7EE8DA));
+    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.03), size.width * 0.38, Paint()..color = AppColors.decorBlob(dark));
+    canvas.drawCircle(Offset(size.width * 0.9, size.height * 0.12), 4, Paint()..color = AppColors.decorSpark(dark));
     final upper = Path()
       ..moveTo(size.width * 0.55, size.height * 0.08)
       ..quadraticBezierTo(size.width * 0.78, size.height * 0.04, size.width, size.height * 0.1);
-    canvas.drawPath(upper, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0xFFC9F3EE));
+    canvas.drawPath(upper, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = AppColors.decorLineSoft(dark));
     final line = Path()
       ..moveTo(0, size.height * 0.9)
       ..quadraticBezierTo(size.width * 0.32, size.height * 0.82, size.width * 0.62, size.height * 0.92)
       ..quadraticBezierTo(size.width * 0.84, size.height * 0.98, size.width, size.height * 0.88);
-    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0xFF8FE8DC));
-    canvas.drawCircle(Offset(size.width * 0.76, size.height * 0.94), 4, Paint()..color = const Color(0xFF2ADCC4));
+    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = AppColors.decorLine(dark));
+    canvas.drawCircle(Offset(size.width * 0.76, size.height * 0.94), 4, Paint()..color = AppColors.decorDot);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ReportWavePainter oldDelegate) => oldDelegate.dark != dark;
 }
 
 class _Buckets {
@@ -848,8 +853,12 @@ _Buckets _buckets(List<ScanRecord> records) {
   return buckets;
 }
 
+bool isPrivateBlock(ScanRecord record) => record.kind == 'link' && (record.level == 'blocked' || record.findings.contains('blockedTarget'));
+
+bool _countsAsThreat(ScanRecord record) => record.level != 'low' && !isPrivateBlock(record);
+
 String? _bucketName(ScanRecord record) {
-  if (record.level == 'low') return null;
+  if (record.level == 'low' || isPrivateBlock(record)) return null;
   const domainCodes = {'ipHost', 'punycode', 'notHttps', 'userInfo', 'manySubdomains'};
   if (record.kind == 'email') return 'emails';
   if (record.findings.any(domainCodes.contains)) return 'domains';
@@ -877,7 +886,7 @@ List<ScanRecord> _filtered(List<ScanRecord> records, Map<String, String> query) 
     if (kind == 'link' && item.kind != 'link') return false;
     if (kind == 'email' && item.kind != 'email') return false;
     if (level == 'low' && item.level != 'low') return false;
-    if (level == 'threat' && item.level == 'low') return false;
+    if (level == 'threat' && (item.level == 'low' || isPrivateBlock(item))) return false;
     if (bucket != 'all' && _bucketName(item) != bucket) return false;
     return true;
   }).toList();
@@ -1135,57 +1144,60 @@ class _ScanResultSummaryState extends State<ScanResultSummary> {
     final record = widget.record;
     final scans = context.watch<ScanController>();
     final family = Theme.of(context).textTheme.bodyLarge?.fontFamily;
-    final (word, color) = _verdict(s, record.level);
-    final hasDetails = record.summary.isNotEmpty || record.providers.isNotEmpty || record.findings.isNotEmpty;
-    final confidence = _confidence(s, record.confidence);
-    final host = _linkHost(record);
+    final privateBlock = isPrivateBlock(record);
+    final (word, color) = privateBlock ? (s.scanVerdictBlocked, const Color(0xFF1D4E89)) : _verdict(s, record.level);
+    final hasDetails = !privateBlock && (record.summary.isNotEmpty || record.providers.isNotEmpty || record.findings.isNotEmpty);
+    final confidence = privateBlock ? '' : _confidence(s, record.confidence);
+    final address = _emailAddress(record);
     final leftSafe = record.level != 'low' || (record.riskScore != null && record.riskScore! >= 25);
-    final blocked = host != null && scans.isBlocked(host);
+    final blocked = address != null && scans.isBlocked(address);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(word, style: TextStyle(fontFamily: family, color: color, fontWeight: FontWeight.w800, fontSize: 28, height: 1.05)),
-        const SizedBox(height: 6),
-        Text(record.riskScore == null ? s.scanScoreUnavailable : s.scanScoreValue(record.riskScore!), style: TextStyle(fontFamily: family, color: const Color(0xFF11152F), fontWeight: FontWeight.w700, fontSize: 16)),
-        if (record.riskScore != null) ...[
-          const SizedBox(height: 10),
-          _RiskMeter(score: record.riskScore!),
+        if (!privateBlock) ...[
           const SizedBox(height: 6),
-          Text(s.scanScoreHint, style: TextStyle(fontFamily: family, color: const Color(0xFF192C52), fontSize: 13, height: 1.35)),
+          Text(record.riskScore == null ? s.scanScoreUnavailable : s.scanScoreValue(record.riskScore!), style: TextStyle(fontFamily: family, color: context.ink, fontWeight: FontWeight.w700, fontSize: 16)),
+          if (record.riskScore != null) ...[
+            const SizedBox(height: 10),
+            _RiskMeter(score: record.riskScore!),
+            const SizedBox(height: 6),
+            Text(s.scanScoreHint, style: TextStyle(fontFamily: family, color: context.muted, fontSize: 13, height: 1.35)),
+          ],
         ],
         if (confidence.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(confidence, style: TextStyle(fontFamily: family, color: const Color(0xFF747B8D), fontWeight: FontWeight.w600, fontSize: 13)),
         ],
         const SizedBox(height: 8),
-        Text(_verdictBody(s, record.level), style: TextStyle(fontFamily: family, color: const Color(0xFF192C52), fontSize: 14.5, height: 1.4)),
+        Text(privateBlock ? s.scanVerdictBlockedBody : _verdictBody(s, record.level), style: TextStyle(fontFamily: family, color: context.muted, fontSize: 14.5, height: 1.4)),
         const SizedBox(height: 6),
         Text(
-          '${s.scanAnalysisStatusLabel}: ${_analysisStatusLabel(s, analysisStatusOf(record.providers))}',
+          '${s.scanAnalysisStatusLabel}: ${privateBlock ? s.scanAnalysisBlocked : _analysisStatusLabel(s, analysisStatusOf(record.providers))}',
           style: TextStyle(fontFamily: family, color: const Color(0xFF747B8D), fontWeight: FontWeight.w600, fontSize: 13),
         ),
         const SizedBox(height: 8),
         Text.rich(
           TextSpan(
-            style: TextStyle(fontFamily: family, color: const Color(0xFF11152F), fontSize: 14, height: 1.4, fontWeight: FontWeight.w600),
+            style: TextStyle(fontFamily: family, color: context.ink, fontSize: 14, height: 1.4, fontWeight: FontWeight.w600),
             children: [
-              TextSpan(text: '${s.scanAdviceLabel}: ', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF991B1B))),
-              TextSpan(text: _advice(s, record.level, record.providers)),
+              TextSpan(text: '${s.scanAdviceLabel}: ', style: TextStyle(fontWeight: FontWeight.w800, color: privateBlock ? const Color(0xFF1D4E89) : const Color(0xFF991B1B))),
+              TextSpan(text: privateBlock ? s.scanAdviceBlocked : _advice(s, record.level, record.providers)),
             ],
           ),
         ),
         const SizedBox(height: 6),
         Text(s.scanNotAGuarantee, style: TextStyle(fontFamily: family, color: const Color(0xFF747B8D), fontSize: 12.5, height: 1.35)),
-        if (leftSafe && host != null) ...[
+        if (leftSafe && address != null) ...[
           const SizedBox(height: 10),
-          Text(s.scanBlockPrompt, style: TextStyle(fontFamily: family, color: const Color(0xFF192C52), fontSize: 13.5, height: 1.35)),
+          Text(s.scanBlockPrompt, style: TextStyle(fontFamily: family, color: context.muted, fontSize: 13.5, height: 1.35)),
           const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
                   onPressed: () async {
-                    await scans.setBlocked(host, false);
+                    await scans.setBlocked(address, false);
                     if (mounted) setState(() => _answered = true);
                   },
                   style: OutlinedButton.styleFrom(
@@ -1201,7 +1213,7 @@ class _ScanResultSummaryState extends State<ScanResultSummary> {
               Expanded(
                 child: FilledButton(
                   onPressed: () async {
-                    await scans.setBlocked(host, true);
+                    await scans.setBlocked(address, true);
                     if (mounted) setState(() => _answered = true);
                   },
                   style: FilledButton.styleFrom(
@@ -1217,7 +1229,7 @@ class _ScanResultSummaryState extends State<ScanResultSummary> {
           ),
           if (blocked || _answered) ...[
             const SizedBox(height: 8),
-            Text(blocked ? s.scanBlockedDone : s.scanNotBlockedDone, style: TextStyle(fontFamily: family, color: blocked ? const Color(0xFF991B1B) : const Color(0xFF192C52), fontSize: 13, height: 1.35)),
+            Text(blocked ? s.scanBlockedDone : s.scanNotBlockedDone, style: TextStyle(fontFamily: family, color: blocked ? (context.isDark ? const Color(0xFFFCA5A5) : const Color(0xFF991B1B)) : context.ink, fontSize: 13, height: 1.35)),
           ],
         ],
         if (hasDetails)
@@ -1239,20 +1251,20 @@ class _ScanResultSummaryState extends State<ScanResultSummary> {
           if (record.summary.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(record.summary, style: TextStyle(fontFamily: family, color: const Color(0xFF192C52), fontSize: 13.5, height: 1.4)),
+              child: Text(record.summary, style: TextStyle(fontFamily: family, color: context.ink, fontSize: 13.5, height: 1.4)),
             ),
           if (record.providers.isNotEmpty) TransparentProviderSections(record: record),
           if (record.providers.isNotEmpty && record.providers.every((item) => item['status'] == 'unavailable'))
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(s.scanProvidersUnavailable, style: TextStyle(fontFamily: family, color: const Color(0xFF747B8D), fontSize: 12.5, height: 1.35)),
+              child: Text(s.scanProvidersUnavailable, style: TextStyle(fontFamily: family, color: context.muted, fontSize: 12.5, height: 1.35)),
             ),
           if (record.findings.isNotEmpty) ...[
             const SizedBox(height: 8),
             for (final code in record.findings)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text('• ${_finding(s, code)}', style: TextStyle(fontFamily: family, color: const Color(0xFF192C52), fontSize: 13.5, height: 1.35)),
+                child: Text('• ${_finding(s, code)}', style: TextStyle(fontFamily: family, color: context.ink, fontSize: 13.5, height: 1.35)),
               ),
           ],
         ],
@@ -1282,14 +1294,12 @@ String _analysisStatusLabel(S s, AnalysisStatus status) {
   };
 }
 
-String? _linkHost(ScanRecord record) {
-  if (record.kind != 'link') return null;
+String? _emailAddress(ScanRecord record) {
+  if (record.kind != 'email') return null;
   final text = record.preview.trim();
-  if (text.endsWith('…')) return null;
-  final parsed = Uri.tryParse(text.contains('://') ? text : 'https://$text');
-  final host = parsed?.host.toLowerCase();
-  if (host == null || host.isEmpty) return null;
-  return host;
+  if (text.endsWith('…') || text.contains(RegExp(r'\s'))) return null;
+  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) return null;
+  return text.toLowerCase();
 }
 
 (String, Color) _verdict(S s, String level) {
@@ -1367,10 +1377,10 @@ class _ProviderBlock extends StatelessWidget {
         children: [
           Text(
             '${_providerName(s, item['name'] ?? '')} · ${_providerStatus(s, status)}',
-            style: const TextStyle(color: Color(0xFF11152F), fontWeight: FontWeight.w600, fontSize: 13.5),
+            style: TextStyle(color: context.ink, fontWeight: FontWeight.w600, fontSize: 13.5),
           ),
           if (line.isNotEmpty)
-            Text(line, style: const TextStyle(color: Color(0xFF192C52), fontSize: 13, height: 1.35)),
+            Text(line, style: TextStyle(color: context.muted, fontSize: 13, height: 1.35)),
           if (status == 'no_detection')
             Text(s.providerNoDetectionCaveat, style: const TextStyle(color: Color(0xFF747B8D), fontSize: 12, height: 1.3)),
           if (!providerLooksSuccessfulSafe(item) && (status == 'error' || status == 'unavailable'))
@@ -1428,10 +1438,8 @@ String _providerLine(S s, Map<String, String> item) {
 }
 
 class _ReportColors {
-  static const ink = Color(0xFF11152F);
   static const navy = Color(0xFF182044);
   static const teal = Color(0xFF14CDB6);
-  static const muted = Color(0xFF747B8D);
 }
 
 class _ReportType {

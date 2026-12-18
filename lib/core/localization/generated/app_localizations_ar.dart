@@ -503,6 +503,21 @@ class SAr extends S {
   String get scanVerdictUnknown => 'غير معروف';
 
   @override
+  String get scanVerdictBlocked => 'محظور — عنوان خاص أو داخلي';
+
+  @override
+  String get scanVerdictBlockedBody =>
+      'أُوقف هذا الطلب بحماية SSRF لأن العنوان خاص أو داخلي. لم يُؤكد أنه تصيّد.';
+
+  @override
+  String get scanAnalysisBlocked =>
+      'أُوقف قبل الفحص. لم يُرسل العنوان إلى استخبارات التهديدات.';
+
+  @override
+  String get scanAdviceBlocked =>
+      'لا تفتح هذا العنوان. هذه النتيجة حظر أمني وليست اكتشاف تصيّد.';
+
+  @override
   String get scanVerdictSafeBody =>
       'لم يُرصد تهديد معروف. هذه النتيجة ليست ضماناً.';
 
@@ -984,6 +999,72 @@ class SAr extends S {
   String get accountSettings => 'الحساب';
 
   @override
+  String get security => 'الأمان';
+
+  @override
+  String get biometricLogin => 'الدخول بالبصمة';
+
+  @override
+  String get enableBiometricLogin => 'تفعيل الدخول بالبصمة';
+
+  @override
+  String get disableBiometricLogin => 'إيقاف الدخول بالبصمة';
+
+  @override
+  String get biometricEnabled => 'تم تفعيل الدخول بالبصمة بنجاح.';
+
+  @override
+  String get biometricDisabled => 'تم إيقاف الدخول بالبصمة.';
+
+  @override
+  String get biometricFailed =>
+      'فشلت المصادقة البيومترية. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get biometricUnavailable =>
+      'المصادقة البيومترية غير متاحة على هذا الجهاز.';
+
+  @override
+  String get biometricCancelled => 'تم إلغاء المصادقة.';
+
+  @override
+  String get biometricNotEnrolled =>
+      'لا توجد بصمة أو Face ID مسجلة على هذا الجهاز.';
+
+  @override
+  String get biometricLockout =>
+      'محاولات بيومترية كثيرة. سجّل الدخول بكلمة المرور.';
+
+  @override
+  String get biometricEnrollmentChanged =>
+      'تغيّرت البصمة على الجهاز. سجّل الدخول بكلمة المرور ثم فعّل الميزة من جديد.';
+
+  @override
+  String get sessionExpired => 'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get signInWithFace => 'الدخول بـ Face ID';
+
+  @override
+  String get signInWithFingerprint => 'الدخول بالبصمة';
+
+  @override
+  String get biometricStatusOn => 'الدخول بالبصمة مفعّل.';
+
+  @override
+  String get biometricStatusOff => 'الدخول بالبصمة غير مفعّل.';
+
+  @override
+  String get biometricPromptEnable =>
+      'صادق لتفعيل الدخول بالبصمة في Cyber Sense';
+
+  @override
+  String get biometricPromptDisable => 'صادق لإيقاف الدخول بالبصمة';
+
+  @override
+  String get biometricPromptSignIn => 'صادق لتسجيل الدخول إلى Cyber Sense';
+
+  @override
   String get about => 'حول التطبيق';
 
   @override
@@ -1166,6 +1247,19 @@ class SAr extends S {
   String get invalidCredentials => 'البريد أو كلمة المرور غير صحيحة';
 
   @override
+  String get accountLocked =>
+      'تم قفل حسابك مؤقتًا بسبب عدة محاولات دخول فاشلة. يرجى المحاولة لاحقًا.';
+
+  @override
+  String get accountLockedOneMinute =>
+      'تم قفل حسابك مؤقتًا بسبب عدة محاولات دخول فاشلة. يرجى المحاولة لاحقًا. الوقت المتبقي: دقيقة واحدة.';
+
+  @override
+  String accountLockedRemaining(int minutes) {
+    return 'تم قفل حسابك مؤقتًا بسبب عدة محاولات دخول فاشلة. يرجى المحاولة لاحقًا. الوقت المتبقي: $minutes دقائق.';
+  }
+
+  @override
   String get accountBanned => 'هذا الحساب محظور';
 
   @override
@@ -1309,42 +1403,66 @@ class SAr extends S {
 
   @override
   String get privacyIntro =>
-      'نحن نقدّر خصوصيتك. باستخدام Cyber Sense، فإنك\nتوافق على كيفية جمع بياناتك واستخدامها وحمايتها.';
+      'نحن نقدّر خصوصيتك. توضح هذه السياسة كيف تجمع Cyber Sense معلوماتك وتستخدمها وتحميها عند استخدام التطبيق.';
 
   @override
-  String get privacyCollectTitle => 'المعلومات التي نجمعها';
+  String get privacyCollectTitle => '1. المعلومات التي نجمعها';
 
   @override
   String get privacyCollectBody =>
-      'للحساب: الاسم والبريد ورقم الهاتف.\nللفحص: مقتطف قصير والنتيجة والملاحظات.\nزيارة الضيف تستخدم جلسة مؤقتة بدل حساب.';
+      'عند تسجيل الحساب نجمع اسمك وبريدك الإلكتروني ورقم هاتفك.\n\nعندما ترسل بريداً أو رابطاً للفحص، نعالج محتواه لإجراء الفحص الأمني. لا نخزّن محتوى البريد المرسل.\n\nنخزّن نتائج الفحص والملاحظات المرتبطة بها فقط لعرض تقاريرك.';
 
   @override
-  String get privacyUseTitle => 'كيف نستخدم معلوماتك';
+  String get privacyEmailTitle => '2. فحص البريد';
+
+  @override
+  String get privacyEmailBody =>
+      'يُحلَّل محتوى البريد باستخدام نموذج Qwen للذكاء الاصطناعي الذي يعمل محلياً داخل نظامنا. لا يُشارك محتوى البريد مع خدمات ذكاء اصطناعي خارجية.';
+
+  @override
+  String get privacyLinkTitle => '3. فحص الروابط';
+
+  @override
+  String get privacyLinkBody =>
+      'عندما ترسل رابطاً، يفحصه Cyber Sense باستخدام VirusTotal وGoogle Safe Browsing للتعرّف على المواقع التي قد تكون غير آمنة أو ضارة.\n\nنستخدم أيضاً WHOIS للحصول على معلومات عن نطاق الموقع، مثل تاريخ التسجيل وبيانات المسجّل.\n\nيُستخدم الرابط المرسل ومعلومات النطاق لإجراء الفحوصات وإنشاء نتائج الفحص.';
+
+  @override
+  String get privacyUseTitle => '4. كيف نستخدم معلوماتك';
 
   @override
   String get privacyUseBody =>
-      'لإنشاء الحساب، وإرسال رمز واتساب، وفحص الروابط والرسائل، وعرض التقارير، ومنع الإساءة.';
+      'نستخدم معلوماتك من أجل:\n\nإنشاء حسابات المستخدمين وإدارتها.\n\nإرسال رموز التحقق عبر واتساب.\n\nتحليل الرسائل المرسلة وفحص الروابط.\n\nعرض نتائج الفحص والتقارير.\n\nالحفاظ على وظائف التطبيق وتحسينها.';
 
   @override
-  String get privacyRetentionTitle => 'الاحتفاظ بالبيانات';
+  String get privacyRetentionTitle => '5. الاحتفاظ بالبيانات';
 
   @override
   String get privacyRetentionBody =>
-      'نحتفظ بمقتطف لا يتجاوز 160 حرفاً مع النتيجة، وليس الرسالة كاملة.\nتقارير الضيف تُحذف عند إنهاء الزيارة أو بعد 24 ساعة.\nتقارير الحساب تبقى حتى تحذفها أو تحذف الحساب.';
+      'لا يُحفظ محتوى البريد في قاعدة بياناتنا بعد اكتمال التحليل.\n\nتُحفظ نتائج الفحص والملاحظات المرتبطة بها فقط، وتُعرض في صفحة التقرير داخل التطبيق وفي لوحة الإدارة.';
 
   @override
-  String get privacyShareTitle => 'مشاركة البيانات';
+  String get privacyShareTitle => '6. مشاركة البيانات';
 
   @override
   String get privacyShareBody =>
-      'لا نبيع بياناتك. يُرسل رقم الهاتف إلى مزود واتساب المضبوط لإرسال الرمز.\nفحص الرابط يفتح الصفحة على الخادم لمراجعة الرد. ويرسل العنوان أيضاً إلى VirusTotal وGoogle Safe Browsing، واسم النطاق إلى WHOIS، عندما تكون هذه الخدمات مضبوطة. محتوى الصفحة لا يُرسل إليها.\nلا يتم الاتصال بها إذا لم تكن مضبوطة. نص الرسالة لا يُرسل إليها.';
+      'لا نبيع معلوماتك الشخصية.\nتحليل البريد: يُحلَّل محتوى البريد محلياً باستخدام Qwen. لا يُشارك محتوى البريد مع خدمات الاستخبارات الخارجية للتهديدات.\nاستخبارات التهديدات: تُفحص عناوين الروابط المستخرجة من الرسائل المرسلة باستخدام VirusTotal وGoogle Safe Browsing للتعرّف على المواقع التي قد تكون ضارة أو غير آمنة.\nاستعلام WHOIS: يُستخدم WHOIS للحصول على معلومات تسجيل النطاق، مثل تواريخ التسجيل وبيانات المسجّل.\nخصوصية البيانات: تُشارك فقط عناوين الروابط اللازمة لفحوصات الاستخبارات مع الخدمات الخارجية المعنية. لا يُشارك محتوى البريد ولا المرفقات مع هذه الخدمات.';
 
   @override
-  String get privacyRightsTitle => 'حقوقك';
+  String get privacyRightsTitle => '7. حقوقك';
 
   @override
   String get privacyRightsBody =>
-      'يمكنك عرض حسابك وتحديثه، وحذف تقرير، أو حذف الحساب.\nيمكن للضيف إنهاء الزيارة، وهذا يحذف تقارير تلك الزيارة.';
+      'لك الحق في:\n\nعرض معلومات حسابك وتحديثها.\n\nعرض تقارير الفحص.\n\nطلب حذف حسابك والمعلومات المرتبطة به.';
+
+  @override
+  String get privacyContactTitle => '8. تواصل معنا';
+
+  @override
+  String get privacyContactBody =>
+      'إذا كانت لديك أي أسئلة أو استفسارات حول سياسة الخصوصية هذه، تواصل معنا:';
+
+  @override
+  String get privacyContactEmailLabel => 'البريد الإلكتروني';
 
   @override
   String get continueAsGuest => 'المتابعة كضيف';
@@ -1393,6 +1511,52 @@ class SAr extends S {
 
   @override
   String get privacyDecline => 'رفض';
+
+  @override
+  String get privacyMessageTitle => 'رسالة الخصوصية';
+
+  @override
+  String get privacyMessageBody1 =>
+      'تساعدك Cyber Sense على التحقق من عناوين البريد والروابط للتأكد من أنها آمنة وغير ضارة.';
+
+  @override
+  String get privacyMessageBody2 =>
+      'باستخدام Cyber Sense، فإنك توافق على السماح للتطبيق بالتحقق من عناوين البريد والروابط التي ترسلها.';
+
+  @override
+  String get privacyMessageReadMore => 'اقرأ المزيد';
+
+  @override
+  String get privacyMessageAgree => 'لقد قرأت رسالة الخصوصية وأوافق عليها.';
+
+  @override
+  String get privacyNoticeTitle => 'إشعار الخصوصية';
+
+  @override
+  String get privacyNoticeCollect =>
+      'تجمع CyberSense معلومات حسابك وتتحقق من رسائل البريد والروابط التي ترسلها للمساعدة في التعرف على التهديدات عبر الإنترنت.';
+
+  @override
+  String get privacyNoticeAnalysis =>
+      'يُحلَّل محتوى البريد باستخدام نموذج Qwen للذكاء الاصطناعي للتحقق مما إذا كانت الرسالة حقيقية أو تحاول خداعك. وتُفحص الروابط وعناوين المواقع باستخدام VirusTotal وGoogle Safe Browsing للتعرف على المواقع الضارة أو غير الآمنة. ويُستخدم WHOIS أيضاً لجلب معلومات تسجيل النطاق، مثل تاريخ التسجيل وتفاصيله.';
+
+  @override
+  String get privacyNoticeRetention =>
+      'لا يُحفظ محتوى بريدك بعد اكتمال التحليل. تظهر نتائج الفحص في صفحة التقارير، حيث يمكنك الاطلاع على نتائج فحصك مباشرة داخل التطبيق.';
+
+  @override
+  String get privacyNoticePurpose =>
+      'تُستخدم معلوماتك لتقديم خدمة الفحص وعرض نتائجك.';
+
+  @override
+  String get privacyNoticeDetails =>
+      'لمزيد من المعلومات حول كيفية التعامل مع بياناتك وحقوق الخصوصية، يرجى قراءة ';
+
+  @override
+  String get privacyNoticePolicy => 'سياسة الخصوصية';
+
+  @override
+  String get privacyNoticeContact => 'التواصل';
 
   @override
   String get scanEmailTitle => 'فحص البريد';
@@ -1828,6 +1992,9 @@ class SAr extends S {
 
   @override
   String get reportsChipUnknown => 'غير معروف';
+
+  @override
+  String get reportsChipBlocked => 'محظور';
 
   @override
   String get reportsToday => 'اليوم';

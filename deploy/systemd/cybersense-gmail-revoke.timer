@@ -1,0 +1,14 @@
+# Runs Gmail revoke outbox worker every 5 minutes.
+# Enable: sudo systemctl enable --now cybersense-gmail-revoke.timer
+
+[Unit]
+Description=Cyber Sense Gmail revoke outbox timer
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+Unit=cybersense-gmail-revoke.service
+
+[Install]
+WantedBy=timers.target

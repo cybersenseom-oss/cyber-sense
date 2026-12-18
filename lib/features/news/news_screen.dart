@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../config/theme/app_colors.dart';
 import '../../core/extensions/context_x.dart';
 import '../../core/localization/generated/app_localizations.dart';
 import '../../core/widgets/app_chrome.dart';
@@ -54,12 +55,12 @@ class _NewsScreenState extends State<NewsScreen> {
     final type = _NewsType(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: context.overlay,
       child: Scaffold(
         backgroundColor: context.page,
         body: Stack(
           children: [
-            const Positioned.fill(child: CustomPaint(painter: _NewsWavePainter())),
+            Positioned.fill(child: CustomPaint(painter: _NewsWavePainter(dark: context.isDark))),
             SafeArea(
               bottom: false,
               child: ListView(
@@ -90,6 +91,8 @@ class _NewsScreenState extends State<NewsScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _search,
+                    style: context.fieldStyle(),
+                    cursorColor: context.ink,
                     onSubmitted: (value) {
                       intel.securitySearch = value;
                       intel.securityPage = 1;
@@ -210,7 +213,7 @@ class NewsListScreen extends StatelessWidget {
     final type = _NewsType(context);
     final articles = sampleNews(s);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: context.overlay,
       child: Scaffold(
         backgroundColor: context.page,
         body: SafeArea(
@@ -224,7 +227,7 @@ class NewsListScreen extends StatelessWidget {
                     icon: Icon(
                       Directionality.of(context) == TextDirection.rtl ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
                       size: 18,
-                      color: _NewsColors.ink,
+                      color: context.ink,
                     ),
                   ),
                   Expanded(child: Text(s.newsAllTitle, style: type.section)),
@@ -255,7 +258,7 @@ class NewsArticleScreen extends StatelessWidget {
     final raw = context.watch<IntelController>().securityItem(id);
     final article = raw == null ? null : _fromFeed(s, raw);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: context.overlay,
       child: Scaffold(
         backgroundColor: context.page,
         body: SafeArea(
@@ -267,7 +270,7 @@ class NewsArticleScreen extends StatelessWidget {
                     children: [
                       IconButton(
                         onPressed: () => context.pop(),
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: _NewsColors.ink),
+                        icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: context.ink),
                       ),
                       Text(s.newsMissing, style: type.intro),
                     ],
@@ -285,7 +288,7 @@ class NewsArticleScreen extends StatelessWidget {
                         icon: Icon(
                           Directionality.of(context) == TextDirection.rtl ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
                           size: 18,
-                          color: _NewsColors.ink,
+                          color: context.ink,
                         ),
                       ),
                     ),
@@ -350,7 +353,7 @@ class _NewsHeader extends StatelessWidget {
               onPressed: onBack,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              icon: Icon(back, size: 18, color: _NewsColors.ink),
+              icon: Icon(back, size: 18, color: context.ink),
             ),
           ),
           const ShieldEyeMark(size: 48),
@@ -360,7 +363,7 @@ class _NewsHeader extends StatelessWidget {
               onPressed: onBell,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              icon: const Icon(Icons.notifications_none_rounded, size: 24, color: _NewsColors.ink),
+              icon: Icon(Icons.notifications_none_rounded, size: 24, color: context.ink),
             ),
           ),
         ],
@@ -556,7 +559,11 @@ class _NewspaperArt extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF7FFFD), Color(0xFFD9F8F2)]),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: context.isDark ? const [Color(0xFF12343A), Color(0xFF0E2A2E)] : const [Color(0xFFF7FFFD), Color(0xFFD9F8F2)],
+            ),
             border: Border.all(color: const Color(0xFF7EE0D4), width: 1.4),
             boxShadow: [BoxShadow(color: const Color(0xFF7EE0D4).withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 8))],
           ),
@@ -577,7 +584,7 @@ class _NewspaperArt extends StatelessWidget {
                   Container(
                     width: 28,
                     height: 28,
-                    decoration: BoxDecoration(color: const Color(0xFFBFF3EC), borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(color: context.isDark ? const Color(0xFF1A4A46) : const Color(0xFFBFF3EC), borderRadius: BorderRadius.circular(4)),
                   ),
                   const SizedBox(width: 6),
                   const Expanded(
@@ -616,23 +623,25 @@ class _PaperLine extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: FractionallySizedBox(
         widthFactor: widthFactor,
-        child: Container(height: 3, decoration: BoxDecoration(color: const Color(0xFF8FE3D8), borderRadius: BorderRadius.circular(2))),
+        child: Container(height: 3, decoration: BoxDecoration(color: context.isDark ? const Color(0xFF1C6A64) : const Color(0xFF8FE3D8), borderRadius: BorderRadius.circular(2))),
       ),
     );
   }
 }
 
 class _NewsWavePainter extends CustomPainter {
-  const _NewsWavePainter();
+  const _NewsWavePainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.04), size.width * 0.42, Paint()..color = const Color(0xFFEAFBFC));
-    canvas.drawCircle(Offset(size.width * 0.92, size.height * 0.13), 4, Paint()..color = const Color(0xFF7EE8DA));
+    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.04), size.width * 0.42, Paint()..color = AppColors.decorBlob(dark));
+    canvas.drawCircle(Offset(size.width * 0.92, size.height * 0.13), 4, Paint()..color = AppColors.decorSpark(dark));
     final upper = Path()
       ..moveTo(size.width * 0.55, size.height * 0.02)
       ..quadraticBezierTo(size.width * 0.78, size.height * 0.08, size.width, size.height * 0.05);
-    canvas.drawPath(upper, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0xFFC9F3EE));
+    canvas.drawPath(upper, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = AppColors.decorLineSoft(dark));
 
     Path band(double y, double amp) {
       return Path()
@@ -645,18 +654,18 @@ class _NewsWavePainter extends CustomPainter {
         ..close();
     }
 
-    canvas.drawPath(band(size.height * 0.78, 16), Paint()..color = const Color(0xFFE7FBF8));
-    canvas.drawPath(band(size.height * 0.86, 12), Paint()..color = const Color(0xFFF4FBFE));
+    canvas.drawPath(band(size.height * 0.78, 16), Paint()..color = AppColors.decorBand(dark));
+    canvas.drawPath(band(size.height * 0.86, 12), Paint()..color = AppColors.decorBandSoft(dark));
     final line = Path()
       ..moveTo(0, size.height * 0.84)
       ..quadraticBezierTo(size.width * 0.32, size.height * 0.76, size.width * 0.62, size.height * 0.86)
       ..quadraticBezierTo(size.width * 0.84, size.height * 0.93, size.width, size.height * 0.82);
-    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0xFF8FE8DC));
-    canvas.drawCircle(Offset(size.width * 0.78, size.height * 0.88), 4, Paint()..color = const Color(0xFF2ADCC4));
+    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = AppColors.decorLine(dark));
+    canvas.drawCircle(Offset(size.width * 0.78, size.height * 0.88), 4, Paint()..color = AppColors.decorDot);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _NewsWavePainter oldDelegate) => oldDelegate.dark != dark;
 }
 
 Future<void> _openExternal(String url) async {
@@ -707,7 +716,6 @@ String _categoryLabel(S s, String code) {
 }
 
 class _NewsColors {
-  static const ink = Color(0xFF11152F);
   static const navy = Color(0xFF1B2445);
   static const teal = Color(0xFF15D3B8);
   static const meta = Color(0xFF747B8D);

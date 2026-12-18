@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -18,9 +19,58 @@ class MintColors {
 
 ThemeData mintFormTheme(ThemeData base) {
   const borderColor = Color(0xFFE3EFED);
+  final family = base.textTheme.bodyLarge?.fontFamily ?? 'Inter';
   final border = OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: const BorderSide(color: borderColor));
-  return base.copyWith(
+  TextStyle inkStyle(double size, FontWeight weight) {
+    return TextStyle(
+      inherit: false,
+      fontFamily: family,
+      fontFamilyFallback: const ['Cairo', 'Inter'],
+      color: MintColors.navy,
+      fontSize: size,
+      fontWeight: weight,
+      height: 1.3,
+      textBaseline: TextBaseline.alphabetic,
+    );
+  }
+
+  final ink = TextTheme(
+    displaySmall: inkStyle(32, FontWeight.w700),
+    headlineMedium: inkStyle(26, FontWeight.w700),
+    headlineSmall: inkStyle(22, FontWeight.w700),
+    titleLarge: inkStyle(20, FontWeight.w600),
+    titleMedium: inkStyle(16, FontWeight.w600),
+    titleSmall: inkStyle(14, FontWeight.w600),
+    bodyLarge: inkStyle(16, FontWeight.w500),
+    bodyMedium: inkStyle(14, FontWeight.w500),
+    bodySmall: inkStyle(12, FontWeight.w400).copyWith(color: MintColors.secondary),
+    labelLarge: inkStyle(14, FontWeight.w600),
+    labelMedium: inkStyle(12, FontWeight.w500),
+  );
+  return ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    fontFamily: family,
     scaffoldBackgroundColor: MintColors.background,
+    textTheme: ink,
+    primaryTextTheme: ink,
+    iconTheme: const IconThemeData(color: MintColors.secondary),
+    cupertinoOverrideTheme: CupertinoThemeData(
+      brightness: Brightness.light,
+      applyThemeToAll: true,
+      primaryColor: MintColors.teal,
+      textTheme: CupertinoTextThemeData(
+        primaryColor: MintColors.navy,
+        textStyle: TextStyle(inherit: false, fontFamily: family, color: MintColors.navy, fontSize: 17),
+      ),
+    ),
+    colorScheme: const ColorScheme.light(
+      primary: MintColors.teal,
+      onPrimary: Colors.white,
+      surface: Colors.white,
+      onSurface: MintColors.navy,
+      onSurfaceVariant: MintColors.secondary,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
@@ -45,6 +95,37 @@ ThemeData mintFormTheme(ThemeData base) {
   );
 }
 
+/// Keeps the mint auth screens light even when the rest of the app is dark.
+/// A dark phone otherwise paints the typed text the same color as the white field.
+class MintTheme extends StatelessWidget {
+  const MintTheme({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return Theme(
+      data: mintFormTheme(Theme.of(context)),
+      child: CupertinoTheme(
+        data: const CupertinoThemeData(
+          brightness: Brightness.light,
+          applyThemeToAll: true,
+          primaryColor: MintColors.teal,
+          textTheme: CupertinoTextThemeData(
+            primaryColor: MintColors.navy,
+            textStyle: TextStyle(color: MintColors.navy, fontSize: 17),
+          ),
+        ),
+        child: MediaQuery(
+          data: media.copyWith(platformBrightness: Brightness.light),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 class MintPage extends StatelessWidget {
   const MintPage({super.key, required this.child, this.back = false});
 
@@ -53,8 +134,7 @@ class MintPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: mintFormTheme(Theme.of(context)),
+    return MintTheme(
       child: Scaffold(
         backgroundColor: MintColors.background,
         body: Stack(

@@ -65,17 +65,63 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     final s = context.s;
     final validators = AppValidators(s);
-    return MintPage(
-      back: true,
-      child: Form(
+    final dark = context.isDark;
+    final ink = dark ? const Color(0xFFF7FFFE) : MintColors.navy;
+    final muted = dark ? const Color(0xFFD7F5F2) : MintColors.secondary;
+    final link = dark ? const Color(0xFFF7FFFE) : MintColors.teal;
+    final fieldFill = dark ? const Color(0xFF1A8F8A) : Colors.white;
+    final fieldBorder = dark ? const Color(0xFFB7EFE8) : const Color(0xFFE3EFED);
+    final fieldShape = OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: fieldBorder));
+    final formTheme = dark
+        ? Theme.of(context).copyWith(
+            inputDecorationTheme: Theme.of(context).inputDecorationTheme.copyWith(
+              filled: true,
+              fillColor: fieldFill,
+              border: fieldShape,
+              enabledBorder: fieldShape,
+              focusedBorder: fieldShape.copyWith(borderSide: const BorderSide(color: Color(0xFFF7FFFE), width: 1.4)),
+            ),
+          )
+        : mintFormTheme(Theme.of(context));
+    return Theme(
+      data: formTheme,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+      value: dark
+          ? SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: const Color(0xFF0E6B73))
+          : SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: MintColors.background),
+      child: Scaffold(
+        backgroundColor: dark ? const Color(0xFF0E6B73) : MintColors.background,
+        body: Stack(
+          children: [
+            Positioned.fill(child: CustomPaint(painter: _SignupFieldPainter(dark: dark))),
+            SafeArea(
+              child: Column(
+                children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: IconButton(
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/login');
+                        }
+                      },
+                      icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: ink),
+                    ),
+                  ),
+                  Expanded(
+                    child: Form(
         key: _form,
         child: ListView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
           children: [
-            const MintBrand(mark: 54),
+            const Center(child: TealMark(size: 54)),
+            const SizedBox(height: 10),
+            Text('Cyber Sense', textAlign: TextAlign.center, style: context.text.titleLarge?.copyWith(color: ink, fontWeight: FontWeight.w700)),
             const SizedBox(height: 18),
-            Text(s.createAccount, style: context.text.headlineSmall?.copyWith(color: MintColors.navy, fontWeight: FontWeight.w700)),
+            Text(s.createAccount, style: context.text.headlineSmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
             const SizedBox(height: 20),
             CsTextField(
               key: const Key('signup_first_name'),
@@ -83,6 +129,7 @@ class _SignupScreenState extends State<SignupScreen> {
               label: s.firstName,
               textInputAction: TextInputAction.next,
               validator: validators.name,
+              textColor: ink,
               prefix: const Icon(Icons.person_outline),
               inputFormatters: [englishNameFormatter, LengthLimitingTextInputFormatter(39)],
             ),
@@ -93,6 +140,7 @@ class _SignupScreenState extends State<SignupScreen> {
               label: s.lastName,
               textInputAction: TextInputAction.next,
               validator: validators.name,
+              textColor: ink,
               prefix: const Icon(Icons.badge_outlined),
               inputFormatters: [englishNameFormatter, LengthLimitingTextInputFormatter(39)],
             ),
@@ -108,7 +156,8 @@ class _SignupScreenState extends State<SignupScreen> {
                 validator: (value) => validators.email(gmailAddress(value)),
                 prefix: const Icon(Icons.mail_outline),
                 suffixText: accountEmailDomain,
-                suffixStyle: const TextStyle(color: MintColors.navy, fontWeight: FontWeight.w600),
+                suffixStyle: context.fieldStyle(color: ink),
+                textColor: ink,
                 inputFormatters: [const GmailLocalFormatter(), englishGmailLocalFormatter],
               ),
             ),
@@ -138,7 +187,12 @@ class _SignupScreenState extends State<SignupScreen> {
               autovalidateMode: AutovalidateMode.onUserInteraction,
               inputFormatters: [englishPasswordFormatter],
             ),
-            PasswordRules(password: _password.text, visible: _passwordFocus.hasFocus),
+            PasswordRules(
+              password: _password.text,
+              visible: _passwordFocus.hasFocus,
+              passColor: dark ? const Color(0xFF6EE7B7) : null,
+              failColor: dark ? const Color(0xFFFCA5A5) : null,
+            ),
             const SizedBox(height: 12),
             PasswordField(
               key: const Key('signup_confirm'),
@@ -155,12 +209,16 @@ class _SignupScreenState extends State<SignupScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFE3EFED))),
+              decoration: BoxDecoration(
+                color: fieldFill,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: fieldBorder),
+              ),
               child: Row(
                 children: [
                   const Icon(Icons.info_outline, color: MintColors.teal, size: 18),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(s.whatsappOtpNote, style: context.text.bodySmall?.copyWith(color: MintColors.secondary, height: 1.35))),
+                  Expanded(child: Text(s.whatsappOtpNote, style: context.text.bodySmall?.copyWith(color: muted, height: 1.35))),
                 ],
               ),
             ),
@@ -169,16 +227,24 @@ class _SignupScreenState extends State<SignupScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Flexible(child: Text(s.alreadyHaveAccount, style: context.text.bodyMedium?.copyWith(color: MintColors.secondary))),
+                Flexible(child: Text(s.alreadyHaveAccount, style: context.text.bodyMedium?.copyWith(color: muted))),
                 TextButton(
                   onPressed: () => context.go('/login'),
-                  style: TextButton.styleFrom(foregroundColor: MintColors.teal),
-                  child: Text(s.signInHere),
+                  style: TextButton.styleFrom(foregroundColor: link),
+                  child: Text(s.signInHere, style: TextStyle(color: link, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
           ],
         ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
       ),
     );
   }
@@ -208,5 +274,47 @@ class _SignupScreenState extends State<SignupScreen> {
       if (mounted) setState(() => _loading = false);
     }
   }
+}
+
+class _SignupFieldPainter extends CustomPainter {
+  const _SignupFieldPainter({required this.dark});
+
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final top = dark ? const Color(0xFF128A84) : const Color(0xFFF5FBFC);
+    final bottom = dark ? const Color(0xFF0C5E62) : const Color(0xFFEAF8F7);
+    final blob = dark ? const Color(0xFF3DCFC6) : const Color(0xFFDDF5F3);
+    final mist = dark ? const Color(0xFF1A9A94) : const Color(0xFFB7E6E4);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]).createShader(rect),
+    );
+    canvas.drawCircle(Offset(-size.width * 0.16, -size.width * 0.02), size.width * 0.58, Paint()..color = blob.withValues(alpha: 0.9));
+    canvas.drawCircle(Offset(size.width * 1.05, size.height * 0.18), size.width * 0.32, Paint()..color = mist);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..strokeCap = StrokeCap.round
+      ..color = (dark ? const Color(0xFFD8FFF8) : const Color(0xFFB7E0DD));
+    canvas.drawPath(
+      Path()
+        ..moveTo(-size.width * 0.04, size.height * 0.14)
+        ..quadraticBezierTo(size.width * 0.32, size.height * 0.02, size.width * 0.7, size.height * 0.16),
+      line,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width * 0.48, size.height * 0.78)
+        ..quadraticBezierTo(size.width * 0.78, size.height * 0.86, size.width * 1.04, size.height * 0.7),
+      line,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SignupFieldPainter oldDelegate) => oldDelegate.dark != dark;
 }
 

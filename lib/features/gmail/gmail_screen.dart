@@ -46,7 +46,7 @@ class _GmailScreenState extends State<GmailScreen> with WidgetsBindingObserver {
     final summary = Map<String, dynamic>.from(gmail.scans['summary'] as Map? ?? {});
     final results = (gmail.scans['results'] as List? ?? []).whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: context.overlay,
       child: Scaffold(
         backgroundColor: context.isDark ? const Color(0xFF071214) : const Color(0xFFF7FBFE),
         body: SafeArea(
@@ -56,10 +56,10 @@ class _GmailScreenState extends State<GmailScreen> with WidgetsBindingObserver {
               const AppPageHeader(),
               Text(s.gmailTitle, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 28)),
               const SizedBox(height: 8),
-              Text(s.gmailIntro, style: const TextStyle(color: HomeColors.navy, fontSize: 14.5, height: 1.35)),
+              Text(s.gmailIntro, style: TextStyle(color: context.muted, fontSize: 14.5, height: 1.35)),
               const SizedBox(height: 16),
               if (gmail.loading) const LinearProgressIndicator(color: HomeColors.teal, backgroundColor: Color(0xFFE7FBF6)),
-              if (gmail.error == 'offline') Text(s.gmailOffline, style: const TextStyle(color: HomeColors.navy)),
+              if (gmail.error == 'offline') Text(s.gmailOffline, style: TextStyle(color: context.muted)),
               if (gmail.error == 'failed') Text(s.gmailError, style: const TextStyle(color: Color(0xFF991B1B))),
               const SizedBox(height: 8),
               _StatusCard(connected: connected, email: '${gmail.status['email'] ?? ''}', synced: '${gmail.status['last_sync_at'] ?? ''}', expired: gmail.status['token_expired'] == true),
@@ -98,7 +98,7 @@ class _GmailScreenState extends State<GmailScreen> with WidgetsBindingObserver {
                 ],
               ),
               const SizedBox(height: 16),
-              if (results.isEmpty) Text(s.gmailEmpty, style: const TextStyle(color: HomeColors.navy)) else
+              if (results.isEmpty) Text(s.gmailEmpty, style: TextStyle(color: context.muted)) else
                 for (final item in results) _ResultCard(
                   item: item,
                   open: _openId == '${item['id']}',
@@ -130,12 +130,12 @@ class _StatusCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(connected ? s.gmailConnected : s.gmailDisconnected, style: TextStyle(color: connected ? const Color(0xFF065F46) : HomeColors.navy, fontWeight: FontWeight.w800, fontSize: 16)),
+          Text(connected ? s.gmailConnected : s.gmailDisconnected, style: TextStyle(color: connected ? (context.isDark ? const Color(0xFF6EE7B7) : const Color(0xFF065F46)) : context.ink, fontWeight: FontWeight.w800, fontSize: 16)),
           if (email.isNotEmpty) ...[const SizedBox(height: 6), Text(email, style: TextStyle(color: context.ink, fontWeight: FontWeight.w600))],
           const SizedBox(height: 6),
-          Text(connected ? s.gmailReadonly : s.gmailPermissionOff, style: const TextStyle(color: HomeColors.navy, fontSize: 13)),
+          Text(connected ? s.gmailReadonly : s.gmailPermissionOff, style: TextStyle(color: context.muted, fontSize: 13)),
           if (expired) Text(s.gmailExpired, style: const TextStyle(color: Color(0xFF92400E), fontSize: 13)),
-          if (synced.isNotEmpty) Text('${s.gmailSynced} $synced', style: const TextStyle(color: HomeColors.navy, fontSize: 12)),
+          if (synced.isNotEmpty) Text('${s.gmailSynced} $synced', style: TextStyle(color: context.muted, fontSize: 12)),
         ],
       ),
     );
@@ -158,7 +158,7 @@ class _Count extends StatelessWidget {
         child: Column(
           children: [
             Text(value, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 18)),
-            Text(label, textAlign: TextAlign.center, style: const TextStyle(color: HomeColors.navy, fontSize: 11)),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(color: context.muted, fontSize: 11)),
           ],
         ),
       ),
@@ -194,12 +194,12 @@ class _ResultCard extends StatelessWidget {
         children: [
           Text('${item['subject'] ?? ''}', style: TextStyle(color: context.ink, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text('${item['sender'] ?? ''}', style: const TextStyle(color: HomeColors.navy, fontSize: 13)),
+          Text('${item['sender'] ?? ''}', style: TextStyle(color: context.muted, fontSize: 13)),
           const SizedBox(height: 6),
           Text('${_label(s, verdict)} · ${item['risk_score'] ?? '—'} / 100', style: TextStyle(color: color, fontWeight: FontWeight.w800)),
           TextButton(onPressed: onToggle, child: Text(open ? s.gmailHide : s.gmailView)),
           if (open) ...[
-            Text('${item['recommendation'] ?? ''}', style: const TextStyle(color: HomeColors.navy, height: 1.35)),
+            Text('${item['recommendation'] ?? ''}', style: TextStyle(color: context.muted, height: 1.35)),
             if (reasons.isNotEmpty) Text(reasons.join(', '), style: TextStyle(color: context.ink, fontSize: 13)),
             for (final url in urls) Text(url, style: const TextStyle(color: Color(0xFF1599D8), fontSize: 12)),
           ],

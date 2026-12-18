@@ -1,0 +1,25 @@
+# Cyber Sense retention dry-run (default) or apply.
+# Default ExecStart is dry-run. To apply in an approved environment:
+#   1. Backup DB
+#   2. Set RETENTION_KILL_SWITCH=false in EnvironmentFile
+#   3. Change ExecStart to: ... run_retention.py --apply
+# Pair with cybersense-retention.timer for scheduled dry-run reports.
+
+[Unit]
+Description=Cyber Sense retention job
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=oneshot
+User=cybersense
+Group=cybersense
+WorkingDirectory=/opt/cybersense/backend
+EnvironmentFile=/opt/cybersense/backend/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=.
+ExecStart=/opt/cybersense/backend/.venv/bin/python scripts/run_retention.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true

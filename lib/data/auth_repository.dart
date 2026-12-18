@@ -26,6 +26,12 @@ abstract class AuthRepository {
 
   Future<void> logout(String accessToken);
 
+  Future<BiometricEnrollment> enableBiometric({required String accessToken, required String deviceName});
+
+  Future<AuthResult> biometricLogin({required String refreshToken, required String deviceName});
+
+  Future<void> disableBiometric({required String accessToken, required String sessionId});
+
   Future<UserProfile> updateProfile({
     required String accessToken,
     required String fullName,

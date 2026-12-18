@@ -1,0 +1,33 @@
+# Cyber Sense API — systemd unit (Phase 15)
+# Install: sudo cp deploy/systemd/cybersense-api.service /etc/systemd/system/
+# Adjust User, WorkingDirectory, and EnvironmentFile for the VPS.
+# Bind to localhost only — Nginx terminates TLS on 443.
+
+[Unit]
+Description=Cyber Sense FastAPI
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=cybersense
+Group=cybersense
+WorkingDirectory=/opt/cybersense/backend
+EnvironmentFile=/opt/cybersense/backend/.env
+Environment=PYTHONUNBUFFERED=1
+# Localhost only. Do not use 0.0.0.0 in production.
+ExecStart=/opt/cybersense/backend/.venv/bin/uvicorn app.main:app \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --proxy-headers \
+  --forwarded-allow-ips=127.0.0.1 \
+  --app-dir .
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

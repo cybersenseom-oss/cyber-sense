@@ -382,6 +382,54 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<BiometricEnrollment> enableBiometric({required String accessToken, required String deviceName}) async {
+    final current = _sessionFromToken(accessToken);
+    final session = _openSession(current.userId, deviceName, biometric: true);
+    await store.save();
+    return _pause(BiometricEnrollment(refreshToken: session.refresh, sessionId: session.id));
+  }
+
+  @override
+  Future<AuthResult> biometricLogin({required String refreshToken, required String deviceName}) async {
+    _Session? session;
+    for (final item in store.sessions) {
+      if (item.refresh == refreshToken && item.biometric && item.revokedAt == null) session = item;
+    }
+    if (session == null) {
+      await _pause(null);
+      throw const ApiException(code: 'SESSION_EXPIRED');
+    }
+    final user = store.users.firstWhere((item) => item.id == session!.userId);
+    if (user.deletedAt != null) {
+      await _pause(null);
+      throw const ApiException(code: 'SESSION_EXPIRED');
+    }
+    if (user.isBanned) {
+      await _pause(null);
+      throw const ApiException(code: 'ACCOUNT_BANNED');
+    }
+    if (!user.isActive) {
+      await _pause(null);
+      throw const ApiException(code: 'ACCOUNT_INACTIVE');
+    }
+    final opened = _openSession(user.id, deviceName);
+    await store.save();
+    return _pause(AuthResult(accessToken: 'mock.${user.id}.${opened.id}', refreshToken: opened.refresh, user: user.profile));
+  }
+
+  @override
+  Future<void> disableBiometric({required String accessToken, required String sessionId}) async {
+    final current = _sessionFromToken(accessToken);
+    for (final session in store.sessions) {
+      if (session.id == sessionId && session.userId == current.userId && session.biometric) {
+        session.revokedAt = DateTime.now().toUtc();
+      }
+    }
+    await store.save();
+    await _pause(null);
+  }
+
+  @override
   Future<UserProfile> updateProfile({
     required String accessToken,
     required String fullName,
@@ -418,6 +466,9 @@ class MockAuthRepository implements AuthRepository {
       throw const ApiException(code: 'INVALID_CREDENTIALS');
     }
     user.passwordHash = hashSecret(newPassword);
+    for (final row in store.sessions.where((item) => item.userId == user.id && item.biometric && item.revokedAt == null)) {
+      row.revokedAt = DateTime.now().toUtc();
+    }
     await store.save();
     await _pause(null);
   }
@@ -574,7 +625,7 @@ class MockAuthRepository implements AuthRepository {
     );
   }
 
-  _Session _openSession(String userId, String deviceName) {
+  _Session _openSession(String userId, String deviceName, {bool biometric = false}) {
     final session = _Session(
       id: _id(),
       userId: userId,
@@ -583,6 +634,7 @@ class MockAuthRepository implements AuthRepository {
       ipAddress: '10.0.0.8',
       createdAt: DateTime.now().toUtc(),
       lastUsedAt: DateTime.now().toUtc(),
+      biometric: biometric,
     );
     store.sessions.add(session);
     return session;
@@ -932,6 +984,7 @@ class _Session {
     required this.createdAt,
     required this.lastUsedAt,
     this.revokedAt,
+    this.biometric = false,
   });
 
   final String id;
@@ -942,6 +995,7 @@ class _Session {
   DateTime createdAt;
   DateTime lastUsedAt;
   DateTime? revokedAt;
+  bool biometric;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -952,6 +1006,7 @@ class _Session {
         'created_at': createdAt.toIso8601String(),
         'last_used_at': lastUsedAt.toIso8601String(),
         'revoked_at': revokedAt?.toIso8601String(),
+        'biometric': biometric,
       };
 
   factory _Session.fromJson(Map<String, dynamic> json) => _Session(
@@ -963,6 +1018,7 @@ class _Session {
         createdAt: DateTime.parse(json['created_at'] as String),
         lastUsedAt: DateTime.parse(json['last_used_at'] as String),
         revokedAt: json['revoked_at'] == null ? null : DateTime.parse(json['revoked_at'] as String),
+        biometric: json['biometric'] as bool? ?? false,
       );
 }
 

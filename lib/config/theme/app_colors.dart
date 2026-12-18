@@ -40,6 +40,15 @@ class AppColors {
   static const Color darkScaffold = Color(0xFF071214);
   static const Color darkTint = Color(0xFF123438);
 
+  static Color decorBlob(bool dark) => dark ? const Color(0xFF12343A) : const Color(0xFFEAFBFC);
+  static Color decorMist(bool dark) => dark ? const Color(0xFF0E2A2E) : const Color(0xFFF3FBFE);
+  static Color decorBand(bool dark) => dark ? const Color(0xFF0C262A) : const Color(0xFFE7FBF8);
+  static Color decorBandSoft(bool dark) => dark ? const Color(0xFF102E33) : const Color(0xFFF4FBFE);
+  static Color decorLine(bool dark) => dark ? const Color(0xFF1C6A64) : const Color(0xFF8FE8DC);
+  static Color decorLineSoft(bool dark) => dark ? const Color(0xFF164E4A) : const Color(0xFFC9F3EE);
+  static Color decorSpark(bool dark) => dark ? const Color(0xFF1AA89A) : const Color(0xFF7EE8DA);
+  static const Color decorDot = Color(0xFF2ADCC4);
+
   // Semantic Colors
   static const Color success = Color(0xFF10B981);
   static const Color successLight = Color(0xFFD1FAE5);

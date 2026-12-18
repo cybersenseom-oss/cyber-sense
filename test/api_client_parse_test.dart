@@ -31,6 +31,35 @@ void main() {
     expect(parsed.code, 'WHATSAPP_DELIVERY_FAILED');
   });
 
+  test('a locked account shows the lock message and the remaining time', () {
+    final parsed = parseDio(
+      response(429, {
+        'detail': {
+          'code': 'ACCOUNT_LOCKED',
+          'message':
+              'Your account is temporarily locked due to multiple failed login attempts. Please try again later. Time remaining: 15 minutes.',
+          'remaining_lockout_seconds': 900,
+          'retry_after': 900,
+        },
+      }),
+    );
+    expect(parsed.code, 'ACCOUNT_LOCKED');
+    expect(parsed.retryAfter, 900);
+    expect(
+      messageFor(SEn(), parsed),
+      'Your account is temporarily locked due to multiple failed login attempts. Please try again later. Time remaining: 15 minutes.',
+    );
+  });
+
+  test('a wrong password keeps the existing credentials message', () {
+    final parsed = parseDio(
+      response(401, {
+        'detail': {'code': 'INVALID_CREDENTIALS', 'message': 'Email or password is incorrect'},
+      }),
+    );
+    expect(messageFor(SEn(), parsed), 'Email or password is incorrect');
+  });
+
   test('unknown Dio errors without a response are treated as network errors', () {
     final parsed = parseDio(
       DioException(

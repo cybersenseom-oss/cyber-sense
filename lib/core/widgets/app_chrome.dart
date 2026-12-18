@@ -103,7 +103,7 @@ class AppPageShell extends StatelessWidget {
         backgroundColor: background,
         body: Stack(
           children: [
-            if (showDecor && !dark) const Positioned.fill(child: CustomPaint(painter: AppWavePainter())),
+            if (showDecor) Positioned.fill(child: CustomPaint(painter: AppWavePainter(dark: dark))),
             Positioned.fill(child: SafeArea(bottom: false, child: child)),
           ],
         ),
@@ -113,20 +113,22 @@ class AppPageShell extends StatelessWidget {
 }
 
 class AppWavePainter extends CustomPainter {
-  const AppWavePainter();
+  const AppWavePainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.03), size.width * 0.36, Paint()..color = const Color(0xFFEAFBFC));
-    canvas.drawCircle(Offset(size.width * 0.92, size.height * 0.12), 4, Paint()..color = const Color(0xFF7EE8DA));
+    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.03), size.width * 0.36, Paint()..color = AppColors.decorBlob(dark));
+    canvas.drawCircle(Offset(size.width * 0.92, size.height * 0.12), 4, Paint()..color = AppColors.decorSpark(dark));
     final line = Path()
       ..moveTo(0, size.height * 0.9)
       ..quadraticBezierTo(size.width * 0.32, size.height * 0.82, size.width * 0.62, size.height * 0.92)
       ..quadraticBezierTo(size.width * 0.84, size.height * 0.98, size.width, size.height * 0.88);
-    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0xFF8FE8DC));
-    canvas.drawCircle(Offset(size.width * 0.76, size.height * 0.94), 4, Paint()..color = const Color(0xFF2ADCC4));
+    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = AppColors.decorLine(dark));
+    canvas.drawCircle(Offset(size.width * 0.76, size.height * 0.94), 4, Paint()..color = AppColors.decorDot);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant AppWavePainter oldDelegate) => oldDelegate.dark != dark;
 }

@@ -1009,6 +1009,30 @@ abstract class S {
   /// **'Unknown'**
   String get scanVerdictUnknown;
 
+  /// No description provided for @scanVerdictBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked — Private/Internal Address'**
+  String get scanVerdictBlocked;
+
+  /// No description provided for @scanVerdictBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was blocked by SSRF protection because the address is private or internal. It was not confirmed as phishing.'**
+  String get scanVerdictBlockedBody;
+
+  /// No description provided for @scanAnalysisBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked before scanning. The address was not sent to threat intelligence.'**
+  String get scanAnalysisBlocked;
+
+  /// No description provided for @scanAdviceBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not open this address. This result is a security block, not a phishing detection.'**
+  String get scanAdviceBlocked;
+
   /// No description provided for @scanVerdictSafeBody.
   ///
   /// In en, this message translates to:
@@ -1878,6 +1902,126 @@ abstract class S {
   /// **'Account'**
   String get accountSettings;
 
+  /// No description provided for @security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get security;
+
+  /// No description provided for @biometricLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Login'**
+  String get biometricLogin;
+
+  /// No description provided for @enableBiometricLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Biometric Login'**
+  String get enableBiometricLogin;
+
+  /// No description provided for @disableBiometricLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable Biometric Login'**
+  String get disableBiometricLogin;
+
+  /// No description provided for @biometricEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric login enabled successfully.'**
+  String get biometricEnabled;
+
+  /// No description provided for @biometricDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric login disabled.'**
+  String get biometricDisabled;
+
+  /// No description provided for @biometricFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication failed. Please try again.'**
+  String get biometricFailed;
+
+  /// No description provided for @biometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication is not available on this device.'**
+  String get biometricUnavailable;
+
+  /// No description provided for @biometricCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication was cancelled.'**
+  String get biometricCancelled;
+
+  /// No description provided for @biometricNotEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'No fingerprint or Face ID is enrolled on this device.'**
+  String get biometricNotEnrolled;
+
+  /// No description provided for @biometricLockout.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many biometric attempts. Use your password to sign in.'**
+  String get biometricLockout;
+
+  /// No description provided for @biometricEnrollmentChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric enrollment changed. Sign in with your password, then turn biometric login on again.'**
+  String get biometricEnrollmentChanged;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get sessionExpired;
+
+  /// No description provided for @signInWithFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Face ID'**
+  String get signInWithFace;
+
+  /// No description provided for @signInWithFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with fingerprint'**
+  String get signInWithFingerprint;
+
+  /// No description provided for @biometricStatusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric login is on.'**
+  String get biometricStatusOn;
+
+  /// No description provided for @biometricStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric login is off.'**
+  String get biometricStatusOff;
+
+  /// No description provided for @biometricPromptEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to enable biometric login for Cyber Sense'**
+  String get biometricPromptEnable;
+
+  /// No description provided for @biometricPromptDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to turn off biometric login'**
+  String get biometricPromptDisable;
+
+  /// No description provided for @biometricPromptSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to sign in to Cyber Sense'**
+  String get biometricPromptSignIn;
+
   /// No description provided for @about.
   ///
   /// In en, this message translates to:
@@ -2232,6 +2376,24 @@ abstract class S {
   /// **'Email or password is incorrect'**
   String get invalidCredentials;
 
+  /// No description provided for @accountLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is temporarily locked due to multiple failed login attempts. Please try again later.'**
+  String get accountLocked;
+
+  /// No description provided for @accountLockedOneMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is temporarily locked due to multiple failed login attempts. Please try again later. Time remaining: 1 minute.'**
+  String get accountLockedOneMinute;
+
+  /// No description provided for @accountLockedRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is temporarily locked due to multiple failed login attempts. Please try again later. Time remaining: {minutes} minutes.'**
+  String accountLockedRemaining(int minutes);
+
   /// No description provided for @accountBanned.
   ///
   /// In en, this message translates to:
@@ -2505,68 +2667,110 @@ abstract class S {
   /// No description provided for @privacyIntro.
   ///
   /// In en, this message translates to:
-  /// **'We value your privacy. By using Cyber Sense, you\nagree to how we collect, use, and protect your data.'**
+  /// **'We value your privacy. This policy explains how Cyber Sense collects, uses, and protects your information when you use our application.'**
   String get privacyIntro;
 
   /// No description provided for @privacyCollectTitle.
   ///
   /// In en, this message translates to:
-  /// **'Information We Collect'**
+  /// **'1. Information We Collect'**
   String get privacyCollectTitle;
 
   /// No description provided for @privacyCollectBody.
   ///
   /// In en, this message translates to:
-  /// **'For an account: name, email, and phone number.\nFor a scan: a short preview, the verdict, and the findings.\nGuest visits use a temporary session instead of an account.'**
+  /// **'For account registration, we collect your name, email address, and phone number.\n\nWhen you submit an email or link for scanning, we process its content to perform the security check. We do not store the submitted email content.\n\nWe only store scan results and related findings needed to display your reports.'**
   String get privacyCollectBody;
+
+  /// No description provided for @privacyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Email Scanning'**
+  String get privacyEmailTitle;
+
+  /// No description provided for @privacyEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Email content is analysed using the Qwen AI model running locally within our system. The email content is not shared with external AI services.'**
+  String get privacyEmailBody;
+
+  /// No description provided for @privacyLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Link Scanning'**
+  String get privacyLinkTitle;
+
+  /// No description provided for @privacyLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you submit a link, Cyber Sense checks it using VirusTotal and Google Safe Browsing to identify websites that may be unsafe or harmful.\n\nWe also use WHOIS to retrieve information about the website\'s domain, such as its registration date and registrar details.\n\nThe submitted link and domain information are used to perform the checks and generate your scan results.'**
+  String get privacyLinkBody;
 
   /// No description provided for @privacyUseTitle.
   ///
   /// In en, this message translates to:
-  /// **'How We Use Your Information'**
+  /// **'4. How We Use Your Information'**
   String get privacyUseTitle;
 
   /// No description provided for @privacyUseBody.
   ///
   /// In en, this message translates to:
-  /// **'To create accounts, send WhatsApp verification codes,\nscan links and emails, show your reports, and block abuse.'**
+  /// **'We use your information to:\n\nCreate and manage user accounts.\n\nSend WhatsApp verification codes.\n\nAnalyse submitted emails and check links.\n\nDisplay scan results and reports.\n\nMaintain and improve the application\'s functionality.'**
   String get privacyUseBody;
 
   /// No description provided for @privacyRetentionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Data Retention'**
+  /// **'5. Data Retention'**
   String get privacyRetentionTitle;
 
   /// No description provided for @privacyRetentionBody.
   ///
   /// In en, this message translates to:
-  /// **'We keep a preview of up to 160 characters plus the result, not the full message.\nGuest reports are deleted when that visit ends or after 24 hours.\nAccount reports stay until you delete them or delete the account.'**
+  /// **'Email content is not saved in our database after analysis.\n\nOnly scan results and related findings are saved and displayed on the Report page in the application and in the Admin Panel.'**
   String get privacyRetentionBody;
 
   /// No description provided for @privacyShareTitle.
   ///
   /// In en, this message translates to:
-  /// **'Data Sharing'**
+  /// **'6. Data Sharing'**
   String get privacyShareTitle;
 
   /// No description provided for @privacyShareBody.
   ///
   /// In en, this message translates to:
-  /// **'We do not sell your data. Your phone number is sent to the configured WhatsApp provider for the code.\nA link check opens the page on the server to review the response. It also sends the address to VirusTotal and Google Safe Browsing, and the domain name to WHOIS, when those services are configured. The page content is not sent to them.\nThey are not contacted when they are not configured. Email text is not sent to them.'**
+  /// **'We do not sell your personal information.\nEmail Analysis: Email content is analysed locally using Qwen AI. Email content is not shared with external threat intelligence services.\nThreat Intelligence: URLs extracted from submitted emails are checked using VirusTotal and Google Safe Browsing to identify potentially harmful or unsafe websites.\nWHOIS Lookup: WHOIS is used to retrieve domain registration information, such as domain registration dates and registrar details.\nData Privacy: Only the URLs required for threat intelligence checks are shared with the respective external services. Email content and attachments are not shared with these services.'**
   String get privacyShareBody;
 
   /// No description provided for @privacyRightsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your Rights'**
+  /// **'7. Your Rights'**
   String get privacyRightsTitle;
 
   /// No description provided for @privacyRightsBody.
   ///
   /// In en, this message translates to:
-  /// **'You can view and update your account, delete a report, or delete the account.\nGuests can end the visit, which deletes that visit\'s reports.'**
+  /// **'You have the right to:\n\nView and update your account information.\n\nView your scan reports.\n\nRequest deletion of your account and associated information.'**
   String get privacyRightsBody;
+
+  /// No description provided for @privacyContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'8. Contact Us'**
+  String get privacyContactTitle;
+
+  /// No description provided for @privacyContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have any questions or concerns about this Privacy Policy, please contact us:'**
+  String get privacyContactBody;
+
+  /// No description provided for @privacyContactEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get privacyContactEmailLabel;
 
   /// No description provided for @continueAsGuest.
   ///
@@ -2657,6 +2861,84 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Decline'**
   String get privacyDecline;
+
+  /// No description provided for @privacyMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Message'**
+  String get privacyMessageTitle;
+
+  /// No description provided for @privacyMessageBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyber Sense helps you check email addresses and links to make sure they are safe and not harmful.'**
+  String get privacyMessageBody1;
+
+  /// No description provided for @privacyMessageBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'By using Cyber Sense, you agree to let the app check the email addresses and links you submit.'**
+  String get privacyMessageBody2;
+
+  /// No description provided for @privacyMessageReadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get privacyMessageReadMore;
+
+  /// No description provided for @privacyMessageAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and agree to the Privacy Message.'**
+  String get privacyMessageAgree;
+
+  /// No description provided for @privacyNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Notice'**
+  String get privacyNoticeTitle;
+
+  /// No description provided for @privacyNoticeCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'CyberSense collects your account information and checks the emails and links you submit to help identify online threats.'**
+  String get privacyNoticeCollect;
+
+  /// No description provided for @privacyNoticeAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Email content is analysed using the Qwen AI model to check whether an email is real or trying to trick you. Links and website addresses are checked using VirusTotal and Google Safe Browsing to identify harmful or unsafe websites. WHOIS is also used to retrieve domain registration information, such as the domain\'s registration date and details.'**
+  String get privacyNoticeAnalysis;
+
+  /// No description provided for @privacyNoticeRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email content is not saved after the analysis is complete. Your scan results are displayed on the Report page, where you can view the results of your scan directly in the application.'**
+  String get privacyNoticeRetention;
+
+  /// No description provided for @privacyNoticePurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Your information is used to provide the scanning service and display your results.'**
+  String get privacyNoticePurpose;
+
+  /// No description provided for @privacyNoticeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'For more information about how your data is handled and your privacy rights, please read our '**
+  String get privacyNoticeDetails;
+
+  /// No description provided for @privacyNoticePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyNoticePolicy;
+
+  /// No description provided for @privacyNoticeContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get privacyNoticeContact;
 
   /// No description provided for @scanEmailTitle.
   ///
@@ -3473,6 +3755,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get reportsChipUnknown;
+
+  /// No description provided for @reportsChipBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get reportsChipBlocked;
 
   /// No description provided for @reportsToday.
   ///

@@ -108,10 +108,12 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextField(controller: title, decoration: InputDecoration(labelText: s.adminContentTitleField)),
+                  TextField(controller: title, style: context.fieldStyle(), cursorColor: context.ink, decoration: InputDecoration(labelText: s.adminContentTitleField)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: body,
+                    style: context.fieldStyle(),
+                    cursorColor: context.ink,
                     minLines: 4,
                     maxLines: 8,
                     decoration: InputDecoration(labelText: s.adminContentBodyField),
@@ -170,10 +172,12 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: title, decoration: InputDecoration(labelText: s.adminContentTitleField)),
+              TextField(controller: title, style: context.fieldStyle(), cursorColor: context.ink, decoration: InputDecoration(labelText: s.adminContentTitleField)),
               const SizedBox(height: 8),
               TextField(
                 controller: content,
+                style: context.fieldStyle(),
+                cursorColor: context.ink,
                 minLines: 4,
                 maxLines: 10,
                 decoration: InputDecoration(labelText: s.adminContentBodyField),

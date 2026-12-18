@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/country_codes.dart';
+import '../../config/theme/app_colors.dart';
 import '../../core/extensions/context_x.dart';
 import '../../core/utils/messages.dart';
 import '../../core/utils/validators.dart';
@@ -101,12 +102,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final phone = '${user.countryCode} ${user.phoneNational}';
     final admin = user.isAdmin;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: context.overlay,
       child: Scaffold(
       backgroundColor: context.page,
       body: Stack(
         children: [
-          const Positioned.fill(child: CustomPaint(painter: _AccountWavePainter())),
+          Positioned.fill(child: CustomPaint(painter: _AccountWavePainter(dark: context.isDark))),
           SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 4, 22, 28),
@@ -122,7 +123,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 14),
             Text(user.fullName, textAlign: TextAlign.center, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 22)),
             const SizedBox(height: 4),
-            Text(user.isAdmin ? s.roleAdmin : s.roleUser, textAlign: TextAlign.center, style: const TextStyle(color: HomeColors.navy, fontWeight: FontWeight.w500, fontSize: 14)),
+            Text(user.isAdmin ? s.roleAdmin : s.roleUser, textAlign: TextAlign.center, style: TextStyle(color: context.muted, fontWeight: FontWeight.w500, fontSize: 14)),
             const SizedBox(height: 22),
             _ProfileCard(
               children: [
@@ -354,7 +355,7 @@ class _ProfileRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: HomeColors.navy, fontSize: 12, fontWeight: FontWeight.w500)),
+                Text(label, style: TextStyle(color: context.muted, fontSize: 12, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 2),
                 Text(value, style: TextStyle(color: context.ink, fontSize: 15, fontWeight: FontWeight.w700)),
               ],
@@ -398,7 +399,7 @@ class _ProfileAction extends StatelessWidget {
                 Icon(icon, color: HomeColors.teal, size: 22),
                 const SizedBox(width: 12),
                 Expanded(child: Text(label, style: TextStyle(color: context.ink, fontWeight: FontWeight.w700, fontSize: 15))),
-                Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left : Icons.chevron_right, color: HomeColors.navy),
+                Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left : Icons.chevron_right, color: context.muted),
               ],
             ),
             ),
@@ -449,20 +450,22 @@ class _AccountHeader extends StatelessWidget {
 }
 
 class _AccountWavePainter extends CustomPainter {
-  const _AccountWavePainter();
+  const _AccountWavePainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.02), size.width * 0.36, Paint()..color = const Color(0xFFEAFBFC));
-    canvas.drawCircle(Offset(size.width * 0.9, size.height * 0.1), 4, Paint()..color = const Color(0xFF7EE8DA));
+    canvas.drawCircle(Offset(-size.width * 0.08, size.height * 0.02), size.width * 0.36, Paint()..color = AppColors.decorBlob(dark));
+    canvas.drawCircle(Offset(size.width * 0.9, size.height * 0.1), 4, Paint()..color = AppColors.decorSpark(dark));
     final line = Path()
       ..moveTo(0, size.height * 0.9)
       ..quadraticBezierTo(size.width * 0.32, size.height * 0.82, size.width * 0.62, size.height * 0.92)
       ..quadraticBezierTo(size.width * 0.84, size.height * 0.98, size.width, size.height * 0.88);
-    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0xFF8FE8DC));
-    canvas.drawCircle(Offset(size.width * 0.76, size.height * 0.94), 4, Paint()..color = const Color(0xFF2ADCC4));
+    canvas.drawPath(line, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = AppColors.decorLine(dark));
+    canvas.drawCircle(Offset(size.width * 0.76, size.height * 0.94), 4, Paint()..color = AppColors.decorDot);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _AccountWavePainter oldDelegate) => oldDelegate.dark != dark;
 }

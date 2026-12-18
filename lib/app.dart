@@ -90,10 +90,25 @@ class _CyberSenseAppState extends State<CyberSenseApp> with WidgetsBindingObserv
             themeMode: settings.themeMode,
             routerConfig: _router,
             builder: (context, child) {
+              final platform = WidgetsBinding.instance.platformDispatcher.platformBrightness;
+              final dark = switch (settings.themeMode) {
+                ThemeMode.dark => true,
+                ThemeMode.light => false,
+                ThemeMode.system => platform == Brightness.dark,
+              };
+              final forced = dark ? AppTheme.dark(active) : AppTheme.light(active);
               final media = MediaQuery.of(context);
-              return MediaQuery(
-                data: media.copyWith(textScaler: media.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.25)),
-                child: child ?? const SizedBox.shrink(),
+              return Theme(
+                data: forced,
+                child: MediaQuery(
+                  data: media.copyWith(
+                    textScaler: media.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.25),
+                    // Keep iOS controls on the app theme. Otherwise a dark phone
+                    // paints white glyphs on the light-mode fields.
+                    platformBrightness: forced.brightness,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
           );

@@ -507,6 +507,21 @@ class SEn extends S {
   String get scanVerdictUnknown => 'Unknown';
 
   @override
+  String get scanVerdictBlocked => 'Blocked — Private/Internal Address';
+
+  @override
+  String get scanVerdictBlockedBody =>
+      'This request was blocked by SSRF protection because the address is private or internal. It was not confirmed as phishing.';
+
+  @override
+  String get scanAnalysisBlocked =>
+      'Blocked before scanning. The address was not sent to threat intelligence.';
+
+  @override
+  String get scanAdviceBlocked =>
+      'Do not open this address. This result is a security block, not a phishing detection.';
+
+  @override
   String get scanVerdictSafeBody =>
       'No known threat was found. This is not a guarantee.';
 
@@ -1000,6 +1015,74 @@ class SEn extends S {
   String get accountSettings => 'Account';
 
   @override
+  String get security => 'Security';
+
+  @override
+  String get biometricLogin => 'Biometric Login';
+
+  @override
+  String get enableBiometricLogin => 'Enable Biometric Login';
+
+  @override
+  String get disableBiometricLogin => 'Disable Biometric Login';
+
+  @override
+  String get biometricEnabled => 'Biometric login enabled successfully.';
+
+  @override
+  String get biometricDisabled => 'Biometric login disabled.';
+
+  @override
+  String get biometricFailed =>
+      'Biometric authentication failed. Please try again.';
+
+  @override
+  String get biometricUnavailable =>
+      'Biometric authentication is not available on this device.';
+
+  @override
+  String get biometricCancelled => 'Authentication was cancelled.';
+
+  @override
+  String get biometricNotEnrolled =>
+      'No fingerprint or Face ID is enrolled on this device.';
+
+  @override
+  String get biometricLockout =>
+      'Too many biometric attempts. Use your password to sign in.';
+
+  @override
+  String get biometricEnrollmentChanged =>
+      'Biometric enrollment changed. Sign in with your password, then turn biometric login on again.';
+
+  @override
+  String get sessionExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get signInWithFace => 'Sign in with Face ID';
+
+  @override
+  String get signInWithFingerprint => 'Sign in with fingerprint';
+
+  @override
+  String get biometricStatusOn => 'Biometric login is on.';
+
+  @override
+  String get biometricStatusOff => 'Biometric login is off.';
+
+  @override
+  String get biometricPromptEnable =>
+      'Authenticate to enable biometric login for Cyber Sense';
+
+  @override
+  String get biometricPromptDisable =>
+      'Authenticate to turn off biometric login';
+
+  @override
+  String get biometricPromptSignIn => 'Authenticate to sign in to Cyber Sense';
+
+  @override
   String get about => 'About';
 
   @override
@@ -1182,6 +1265,19 @@ class SEn extends S {
   String get invalidCredentials => 'Email or password is incorrect';
 
   @override
+  String get accountLocked =>
+      'Your account is temporarily locked due to multiple failed login attempts. Please try again later.';
+
+  @override
+  String get accountLockedOneMinute =>
+      'Your account is temporarily locked due to multiple failed login attempts. Please try again later. Time remaining: 1 minute.';
+
+  @override
+  String accountLockedRemaining(int minutes) {
+    return 'Your account is temporarily locked due to multiple failed login attempts. Please try again later. Time remaining: $minutes minutes.';
+  }
+
+  @override
   String get accountBanned => 'This account is banned';
 
   @override
@@ -1329,42 +1425,66 @@ class SEn extends S {
 
   @override
   String get privacyIntro =>
-      'We value your privacy. By using Cyber Sense, you\nagree to how we collect, use, and protect your data.';
+      'We value your privacy. This policy explains how Cyber Sense collects, uses, and protects your information when you use our application.';
 
   @override
-  String get privacyCollectTitle => 'Information We Collect';
+  String get privacyCollectTitle => '1. Information We Collect';
 
   @override
   String get privacyCollectBody =>
-      'For an account: name, email, and phone number.\nFor a scan: a short preview, the verdict, and the findings.\nGuest visits use a temporary session instead of an account.';
+      'For account registration, we collect your name, email address, and phone number.\n\nWhen you submit an email or link for scanning, we process its content to perform the security check. We do not store the submitted email content.\n\nWe only store scan results and related findings needed to display your reports.';
 
   @override
-  String get privacyUseTitle => 'How We Use Your Information';
+  String get privacyEmailTitle => '2. Email Scanning';
+
+  @override
+  String get privacyEmailBody =>
+      'Email content is analysed using the Qwen AI model running locally within our system. The email content is not shared with external AI services.';
+
+  @override
+  String get privacyLinkTitle => '3. Link Scanning';
+
+  @override
+  String get privacyLinkBody =>
+      'When you submit a link, Cyber Sense checks it using VirusTotal and Google Safe Browsing to identify websites that may be unsafe or harmful.\n\nWe also use WHOIS to retrieve information about the website\'s domain, such as its registration date and registrar details.\n\nThe submitted link and domain information are used to perform the checks and generate your scan results.';
+
+  @override
+  String get privacyUseTitle => '4. How We Use Your Information';
 
   @override
   String get privacyUseBody =>
-      'To create accounts, send WhatsApp verification codes,\nscan links and emails, show your reports, and block abuse.';
+      'We use your information to:\n\nCreate and manage user accounts.\n\nSend WhatsApp verification codes.\n\nAnalyse submitted emails and check links.\n\nDisplay scan results and reports.\n\nMaintain and improve the application\'s functionality.';
 
   @override
-  String get privacyRetentionTitle => 'Data Retention';
+  String get privacyRetentionTitle => '5. Data Retention';
 
   @override
   String get privacyRetentionBody =>
-      'We keep a preview of up to 160 characters plus the result, not the full message.\nGuest reports are deleted when that visit ends or after 24 hours.\nAccount reports stay until you delete them or delete the account.';
+      'Email content is not saved in our database after analysis.\n\nOnly scan results and related findings are saved and displayed on the Report page in the application and in the Admin Panel.';
 
   @override
-  String get privacyShareTitle => 'Data Sharing';
+  String get privacyShareTitle => '6. Data Sharing';
 
   @override
   String get privacyShareBody =>
-      'We do not sell your data. Your phone number is sent to the configured WhatsApp provider for the code.\nA link check opens the page on the server to review the response. It also sends the address to VirusTotal and Google Safe Browsing, and the domain name to WHOIS, when those services are configured. The page content is not sent to them.\nThey are not contacted when they are not configured. Email text is not sent to them.';
+      'We do not sell your personal information.\nEmail Analysis: Email content is analysed locally using Qwen AI. Email content is not shared with external threat intelligence services.\nThreat Intelligence: URLs extracted from submitted emails are checked using VirusTotal and Google Safe Browsing to identify potentially harmful or unsafe websites.\nWHOIS Lookup: WHOIS is used to retrieve domain registration information, such as domain registration dates and registrar details.\nData Privacy: Only the URLs required for threat intelligence checks are shared with the respective external services. Email content and attachments are not shared with these services.';
 
   @override
-  String get privacyRightsTitle => 'Your Rights';
+  String get privacyRightsTitle => '7. Your Rights';
 
   @override
   String get privacyRightsBody =>
-      'You can view and update your account, delete a report, or delete the account.\nGuests can end the visit, which deletes that visit\'s reports.';
+      'You have the right to:\n\nView and update your account information.\n\nView your scan reports.\n\nRequest deletion of your account and associated information.';
+
+  @override
+  String get privacyContactTitle => '8. Contact Us';
+
+  @override
+  String get privacyContactBody =>
+      'If you have any questions or concerns about this Privacy Policy, please contact us:';
+
+  @override
+  String get privacyContactEmailLabel => 'Email';
 
   @override
   String get continueAsGuest => 'Continue as Guest';
@@ -1413,6 +1533,53 @@ class SEn extends S {
 
   @override
   String get privacyDecline => 'Decline';
+
+  @override
+  String get privacyMessageTitle => 'Privacy Message';
+
+  @override
+  String get privacyMessageBody1 =>
+      'Cyber Sense helps you check email addresses and links to make sure they are safe and not harmful.';
+
+  @override
+  String get privacyMessageBody2 =>
+      'By using Cyber Sense, you agree to let the app check the email addresses and links you submit.';
+
+  @override
+  String get privacyMessageReadMore => 'Read more';
+
+  @override
+  String get privacyMessageAgree =>
+      'I have read and agree to the Privacy Message.';
+
+  @override
+  String get privacyNoticeTitle => 'Privacy Notice';
+
+  @override
+  String get privacyNoticeCollect =>
+      'CyberSense collects your account information and checks the emails and links you submit to help identify online threats.';
+
+  @override
+  String get privacyNoticeAnalysis =>
+      'Email content is analysed using the Qwen AI model to check whether an email is real or trying to trick you. Links and website addresses are checked using VirusTotal and Google Safe Browsing to identify harmful or unsafe websites. WHOIS is also used to retrieve domain registration information, such as the domain\'s registration date and details.';
+
+  @override
+  String get privacyNoticeRetention =>
+      'Your email content is not saved after the analysis is complete. Your scan results are displayed on the Report page, where you can view the results of your scan directly in the application.';
+
+  @override
+  String get privacyNoticePurpose =>
+      'Your information is used to provide the scanning service and display your results.';
+
+  @override
+  String get privacyNoticeDetails =>
+      'For more information about how your data is handled and your privacy rights, please read our ';
+
+  @override
+  String get privacyNoticePolicy => 'Privacy Policy';
+
+  @override
+  String get privacyNoticeContact => 'Contact';
 
   @override
   String get scanEmailTitle => 'Scan Email';
@@ -1853,6 +2020,9 @@ class SEn extends S {
 
   @override
   String get reportsChipUnknown => 'Unknown';
+
+  @override
+  String get reportsChipBlocked => 'Blocked';
 
   @override
   String get reportsToday => 'Today';

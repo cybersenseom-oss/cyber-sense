@@ -38,9 +38,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
             children: [
               const AppPageHeader(showBell: false),
               const SizedBox(height: 8),
-              Text(s.loginActivity, style: const TextStyle(color: Color(0xFF11152F), fontWeight: FontWeight.w800, fontSize: 28, height: 1.1)),
+              Text(s.loginActivity, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 28, height: 1.1)),
               const SizedBox(height: 6),
-              Text(admin ? s.adminActivityHint : s.activityHint, style: const TextStyle(color: Color(0xFF192C52), fontSize: 14.5, height: 1.35)),
+              Text(admin ? s.adminActivityHint : s.activityHint, style: TextStyle(color: context.muted, fontSize: 14.5, height: 1.35)),
               const SizedBox(height: 12),
               Expanded(
                 child: account.loadingActivity && account.activities.isEmpty

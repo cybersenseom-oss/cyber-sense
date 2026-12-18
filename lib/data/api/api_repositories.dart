@@ -78,6 +78,26 @@ class ApiAuthRepository implements AuthRepository {
   Future<void> logout(String accessToken) => _api.delete('/auth/logout');
 
   @override
+  Future<BiometricEnrollment> enableBiometric({required String accessToken, required String deviceName}) async {
+    final json = await _api.post('/auth/biometric/enable', {'device_name': deviceName});
+    return BiometricEnrollment(
+      refreshToken: json['refresh_token']?.toString() ?? '',
+      sessionId: json['session_id']?.toString() ?? '',
+    );
+  }
+
+  @override
+  Future<AuthResult> biometricLogin({required String refreshToken, required String deviceName}) async {
+    final json = await _api.post('/auth/biometric/login', {'refresh_token': refreshToken, 'device_name': deviceName}, auth: false);
+    return AuthResult.fromJson(json);
+  }
+
+  @override
+  Future<void> disableBiometric({required String accessToken, required String sessionId}) async {
+    await _api.post('/auth/biometric/disable', {'session_id': sessionId});
+  }
+
+  @override
   Future<UserProfile> acceptPrivacy(String accessToken) {
     return _api.post('/users/me/privacy', {}).then(UserProfile.fromJson);
   }

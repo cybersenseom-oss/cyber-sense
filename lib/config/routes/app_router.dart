@@ -19,6 +19,9 @@ import '../../features/profile/profile_screen.dart';
 import '../../features/scan/reports_dashboard.dart';
 import '../../features/scan/scan_screens.dart';
 import '../../features/sessions/sessions_screen.dart';
+import '../../features/settings/biometric_login_screen.dart';
+import '../../features/settings/privacy_message_screen.dart';
+import '../../features/settings/privacy_notice_screen.dart';
 import '../../features/settings/privacy_policy_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/app_shell.dart';
@@ -28,7 +31,9 @@ import '../../state/auth_controller.dart';
 import '../../state/settings_controller.dart';
 
 GoRouter createRouter(AuthController auth, SettingsController settings) {
+  final rootKey = GlobalKey<NavigatorState>();
   return GoRouter(
+    navigatorKey: rootKey,
     initialLocation: '/',
     refreshListenable: Listenable.merge([auth, settings]),
     redirect: (context, state) {
@@ -41,18 +46,15 @@ GoRouter createRouter(AuthController auth, SettingsController settings) {
 
       if (loc == '/') {
         if (!onboarding) return '/onboarding';
-        if (auth.isGuest && !auth.guestConsented) return '/privacy';
         if (!authed) return '/welcome';
+        if (auth.user != null && !auth.user!.privacyAccepted) return '/privacy-message';
         return auth.isAdmin ? '/admin/home' : '/app/home';
       }
       if (!onboarding && loc != '/onboarding') return '/onboarding';
-      if (auth.isGuest && !auth.guestConsented) {
-        const guestAllowed = {'/privacy', '/signup', '/otp', '/login', '/forgot-password', '/reset-password', '/welcome'};
-        if (!guestAllowed.contains(loc)) return '/privacy';
-      }
       if (!authed && !public.contains(loc)) return '/welcome';
       if (loc == '/otp' && auth.pendingChallenge == null) return '/login';
-      if (authed && auth.user != null && !auth.user!.privacyAccepted && loc != '/privacy') return '/privacy';
+      const consentReading = {'/privacy-message', '/privacy-notice', '/privacy'};
+      if (authed && auth.user != null && !auth.user!.privacyAccepted && !consentReading.contains(loc)) return '/privacy-message';
       final authScreen = loc == '/welcome' || loc == '/login' || loc == '/signup' || loc == '/onboarding' || (loc == '/otp' && auth.pendingChallenge?.purpose != 'reset');
       if (authed && auth.user != null && authScreen) {
         return auth.isAdmin ? '/admin/home' : '/app/home';
@@ -74,7 +76,13 @@ GoRouter createRouter(AuthController auth, SettingsController settings) {
       GoRoute(path: '/otp', pageBuilder: (context, state) => _page(state, const OtpScreen())),
       GoRoute(path: '/forgot-password', pageBuilder: (context, state) => _page(state, const ForgotPasswordScreen())),
       GoRoute(path: '/reset-password', pageBuilder: (context, state) => _page(state, const ResetPasswordScreen())),
-      GoRoute(path: '/privacy', pageBuilder: (context, state) => _page(state, const PrivacyPolicyScreen())),
+      GoRoute(path: '/privacy-message', pageBuilder: (context, state) => _page(state, const PrivacyMessageScreen())),
+      GoRoute(path: '/privacy-notice', pageBuilder: (context, state) => _page(state, const PrivacyNoticeScreen())),
+      GoRoute(
+        path: '/privacy',
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => _page(state, const PrivacyPolicyScreen()),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell, admin: false),
         branches: [
@@ -151,8 +159,15 @@ GoRouter createRouter(AuthController auth, SettingsController settings) {
                 routes: [
                   GoRoute(
                     path: 'settings',
-                    builder: (_, __) => const SettingsScreen(sessionsPath: '/app/account/settings/sessions', activityPath: '/app/account/activity'),
-                    routes: [GoRoute(path: 'sessions', builder: (_, __) => const SessionsScreen())],
+                    builder: (_, __) => const SettingsScreen(
+                      sessionsPath: '/app/account/settings/sessions',
+                      activityPath: '/app/account/activity',
+                      biometricPath: '/app/account/settings/biometric',
+                    ),
+                    routes: [
+                      GoRoute(path: 'sessions', builder: (_, __) => const SessionsScreen()),
+                      GoRoute(path: 'biometric', builder: (_, __) => const BiometricLoginScreen()),
+                    ],
                   ),
                   GoRoute(path: 'activity', builder: (_, __) => const ActivityScreen()),
                   GoRoute(path: 'gmail', builder: (_, __) => const GmailScreen()),
@@ -194,8 +209,15 @@ GoRouter createRouter(AuthController auth, SettingsController settings) {
             routes: [
               GoRoute(
                 path: '/admin/settings',
-                builder: (_, __) => const SettingsScreen(sessionsPath: '/admin/settings/sessions', activityPath: '/admin/home/activity'),
-                routes: [GoRoute(path: 'sessions', builder: (_, __) => const SessionsScreen())],
+                builder: (_, __) => const SettingsScreen(
+                  sessionsPath: '/admin/settings/sessions',
+                  activityPath: '/admin/home/activity',
+                  biometricPath: '/admin/settings/biometric',
+                ),
+                routes: [
+                  GoRoute(path: 'sessions', builder: (_, __) => const SessionsScreen()),
+                  GoRoute(path: 'biometric', builder: (_, __) => const BiometricLoginScreen()),
+                ],
               ),
             ],
           ),

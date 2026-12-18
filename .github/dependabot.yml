@@ -1,0 +1,42 @@
+# Phase 16 — automated dependency update PRs.
+# Review and test before merging. Do not auto-merge major upgrades.
+
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # Update exact == pins in requirements*.txt without jumping majors (ignored below).
+    versioning-strategy: increase-if-necessary
+    labels:
+      - dependencies
+      - security
+    ignore:
+      # Major bumps require a dedicated review against security.mdc.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - flutter
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - ci

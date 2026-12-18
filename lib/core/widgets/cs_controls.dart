@@ -81,6 +81,7 @@ class CsTextField extends StatelessWidget {
     this.focusNode,
     this.autocorrect = true,
     this.enableSuggestions = true,
+    this.textColor,
   });
 
   final TextEditingController controller;
@@ -104,10 +105,16 @@ class CsTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool autocorrect;
   final bool enableSuggestions;
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = textColor ?? (dark ? const Color(0xFFF9FAFB) : const Color(0xFF0B1F33));
+    final hintColor = dark ? const Color(0xFF9CA3AF) : const Color(0xFF7B8995);
     return TextFormField(
+      style: context.fieldStyle(color: ink),
+      cursorColor: dark ? const Color(0xFF7DCFCB) : const Color(0xFF159F9F),
       focusNode: focusNode,
       controller: controller,
       validator: validator,
@@ -127,9 +134,12 @@ class CsTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
+        labelStyle: TextStyle(color: hintColor, fontWeight: FontWeight.w500),
+        floatingLabelStyle: TextStyle(color: dark ? const Color(0xFF7DCFCB) : const Color(0xFF159F9F), fontWeight: FontWeight.w600),
+        hintStyle: TextStyle(color: hintColor, fontWeight: FontWeight.w500),
         suffixIcon: suffix,
         suffixText: suffixText,
-        suffixStyle: suffixStyle,
+        suffixStyle: suffixStyle ?? context.fieldStyle(color: ink),
         prefixIcon: prefix,
         counterText: maxLength == null ? null : '',
         errorStyle: errorStyle,
@@ -373,6 +383,8 @@ class _CountrySheetState extends State<_CountrySheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: TextField(
+                style: context.fieldStyle(),
+                cursorColor: context.ink,
                 decoration: InputDecoration(hintText: s.searchCountry, prefixIcon: const Icon(Icons.search)),
                 onChanged: (value) => setState(() => _query = value),
               ),
@@ -416,7 +428,7 @@ class OtpBoxes extends StatelessWidget {
         maxLength: 6,
         autofocus: true,
         textAlign: TextAlign.center,
-        style: context.text.headlineMedium?.copyWith(letterSpacing: 16),
+        style: context.fieldStyle(size: 28).copyWith(letterSpacing: 16),
         decoration: const InputDecoration(counterText: '', hintText: '••••••'),
         inputFormatters: [LocaleDigitsFormatter(arabic: arabic, digitsOnly: true, maxLength: 6)],
         onChanged: (value) => onChanged?.call(digitsOnly(value)),

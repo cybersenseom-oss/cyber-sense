@@ -49,6 +49,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: _search,
+                style: context.fieldStyle(),
+                cursorColor: context.ink,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(hintText: s.searchUsers, prefixIcon: const Icon(Icons.search)),
                 onSubmitted: (value) => account.loadUsers(query: value),

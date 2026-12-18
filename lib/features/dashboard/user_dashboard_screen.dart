@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/theme/app_colors.dart';
 import '../../core/extensions/context_x.dart';
 import '../../core/localization/generated/app_localizations.dart';
 import '../../core/widgets/brand.dart';
@@ -47,10 +48,9 @@ class UserDashboardScreen extends StatelessWidget {
           bottom: false,
           child: Stack(
             children: [
-              if (!context.isDark)
-                const Positioned.fill(
-                  child: CustomPaint(painter: _BackdropPainter()),
-                ),
+              Positioned.fill(
+                child: CustomPaint(painter: _BackdropPainter(dark: context.isDark)),
+              ),
               Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
@@ -128,12 +128,12 @@ class UserDashboardScreen extends StatelessWidget {
                             hasScrollBody: false,
                             child: Padding(
                               padding: EdgeInsets.fromLTRB(pad, 8, pad, 0),
-                              child: const Align(
+                              child: Align(
                                 alignment: Alignment.bottomCenter,
                                 child: SizedBox(
                                   height: 128,
                                   width: double.infinity,
-                                  child: CustomPaint(painter: _WavePainter()),
+                                  child: CustomPaint(painter: _WavePainter(dark: context.isDark)),
                                 ),
                               ),
                             ),
@@ -181,15 +181,15 @@ class _HomeHeader extends StatelessWidget {
             onPressed: () => context.push('/app/home/activity'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-            icon: const Stack(
+            icon: Stack(
               clipBehavior: Clip.none,
               children: [
                 Icon(
                   Icons.notifications_none_rounded,
-                  color: HomeColors.ink,
+                  color: context.ink,
                   size: 26,
                 ),
-                Positioned(top: 1, right: 1, child: _AlertDot()),
+                const Positioned(top: 1, right: 1, child: _AlertDot()),
               ],
             ),
           ),
@@ -241,11 +241,11 @@ class _HomeDrawer extends StatelessWidget {
             ),
             if (!context.watch<AuthController>().isGuest)
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.history_rounded,
-                  color: HomeColors.navy,
+                  color: context.ink,
                 ),
-                title: Text(s.homeMenuActivity),
+                title: Text(s.homeMenuActivity, style: TextStyle(color: context.ink)),
                 onTap: () {
                   Navigator.pop(context);
                   context.push('/app/home/activity');
@@ -269,10 +269,12 @@ class _PromoBanner extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 16, 6, 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
-          colors: [Color(0xFFF7FFFD), Color(0xFFE7FBF6), Color(0xFFC9F7F0)],
+          colors: context.isDark
+              ? [context.card, context.wash(HomeColors.mint, HomeColors.teal), const Color(0xFF123E3A)]
+              : const [Color(0xFFF7FFFD), Color(0xFFE7FBF6), Color(0xFFC9F7F0)],
         ),
         boxShadow: [
           BoxShadow(
@@ -295,8 +297,8 @@ class _PromoBanner extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     s.homeBannerTitle,
-                    style: const TextStyle(
-                      color: HomeColors.ink,
+                    style: TextStyle(
+                      color: context.ink,
                       fontWeight: FontWeight.w800,
                       fontSize: 20,
                       height: 1.15,
@@ -310,8 +312,8 @@ class _PromoBanner extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     s.homeBannerBody,
-                    style: const TextStyle(
-                      color: HomeColors.navy,
+                    style: TextStyle(
+                      color: context.muted,
                       fontWeight: FontWeight.w500,
                       fontSize: 14,
                       height: 1.35,
@@ -436,7 +438,9 @@ class _ServiceCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [color, Color.lerp(color, accent, 0.22)!],
+              colors: context.isDark
+                  ? [context.card, context.wash(color, accent)]
+                  : [color, Color.lerp(color, accent, 0.22)!],
             ),
           ),
         child: Padding(
@@ -450,8 +454,8 @@ class _ServiceCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: HomeColors.ink,
+                  style: TextStyle(
+                    color: context.ink,
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                     height: 1.1,
@@ -467,8 +471,8 @@ class _ServiceCard extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           body,
-                          style: const TextStyle(
-                            color: HomeColors.navy,
+                          style: TextStyle(
+                            color: context.muted,
                             fontWeight: FontWeight.w500,
                             fontSize: 12.5,
                             height: 1.25,
@@ -480,10 +484,10 @@ class _ServiceCard extends StatelessWidget {
                     Container(
                       width: 26,
                       height: 26,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: context.isDark ? const Color(0xFF12343A) : Colors.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
+                        boxShadow: const [
                           BoxShadow(
                             color: Color(0x14000000),
                             blurRadius: 4,
@@ -509,33 +513,37 @@ class _ServiceCard extends StatelessWidget {
 }
 
 class _BackdropPainter extends CustomPainter {
-  const _BackdropPainter();
+  const _BackdropPainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawCircle(
       Offset(size.width * 0.02, size.height * 0.02),
       size.width * 0.42,
-      Paint()..color = const Color(0xFFE7F8F4).withValues(alpha: 0.9),
+      Paint()..color = AppColors.decorBlob(dark).withValues(alpha: dark ? 1 : 0.9),
     );
     canvas.drawCircle(
       Offset(size.width * 0.98, size.height * 0.08),
       size.width * 0.28,
-      Paint()..color = const Color(0xFFEAF6FC).withValues(alpha: 0.85),
+      Paint()..color = AppColors.decorMist(dark).withValues(alpha: dark ? 1 : 0.85),
     );
     canvas.drawCircle(
       Offset(size.width * 0.86, size.height * 0.13),
       5,
-      Paint()..color = const Color(0xFF7EE8DA),
+      Paint()..color = AppColors.decorSpark(dark),
     );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _BackdropPainter oldDelegate) => oldDelegate.dark != dark;
 }
 
 class _WavePainter extends CustomPainter {
-  const _WavePainter();
+  const _WavePainter({required this.dark});
+
+  final bool dark;
 
   Path _band(Size size, double y, double amp, double depth) {
     return Path()
@@ -572,15 +580,15 @@ class _WavePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawPath(
       _band(size, size.height * 0.28, 16, 14),
-      Paint()..color = const Color(0xFFDDF8F3),
+      Paint()..color = AppColors.decorBand(dark),
     );
     canvas.drawPath(
       _band(size, size.height * 0.46, 20, 16),
-      Paint()..color = const Color(0xFFD4F2FB),
+      Paint()..color = AppColors.decorMist(dark),
     );
     canvas.drawPath(
       _band(size, size.height * 0.64, 14, 12),
-      Paint()..color = const Color(0xFFE7F7FF),
+      Paint()..color = AppColors.decorBandSoft(dark),
     );
     final line = Path()
       ..moveTo(0, size.height * 0.36)
@@ -601,15 +609,15 @@ class _WavePainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.3
-        ..color = const Color(0xFF8FE8DC),
+        ..color = AppColors.decorLine(dark),
     );
     canvas.drawCircle(
       Offset(size.width * 0.80, size.height * 0.52),
       4.5,
-      Paint()..color = const Color(0xFF2ADCC4),
+      Paint()..color = AppColors.decorDot,
     );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _WavePainter oldDelegate) => oldDelegate.dark != dark;
 }
