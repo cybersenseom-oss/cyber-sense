@@ -1066,6 +1066,15 @@ class SEn extends S {
   String get signInWithFingerprint => 'Sign in with fingerprint';
 
   @override
+  String get orDivider => 'or';
+
+  @override
+  String get useFingerprint => 'Use Fingerprint';
+
+  @override
+  String get useFaceId => 'Use Face ID';
+
+  @override
   String get biometricStatusOn => 'Biometric login is on.';
 
   @override

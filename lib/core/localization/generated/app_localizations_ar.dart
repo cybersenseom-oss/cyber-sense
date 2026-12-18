@@ -1049,6 +1049,15 @@ class SAr extends S {
   String get signInWithFingerprint => 'الدخول بالبصمة';
 
   @override
+  String get orDivider => 'أو';
+
+  @override
+  String get useFingerprint => 'استخدام البصمة';
+
+  @override
+  String get useFaceId => 'استخدام Face ID';
+
+  @override
   String get biometricStatusOn => 'الدخول بالبصمة مفعّل.';
 
   @override

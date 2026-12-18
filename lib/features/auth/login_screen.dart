@@ -243,24 +243,49 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 labelStyle: type(20, FontWeight.w600, Colors.white, height: 1.1),
                                 onPressed: _submit,
                               ),
-                              if (auth.biometricLoginOffered) ...[
-                                const SizedBox(height: 8),
-                                TextButton.icon(
-                                  onPressed: _loading ? null : _biometric,
-                                  icon: Icon(auth.biometricKind == BiometricKind.face ? Icons.face_retouching_natural : Icons.fingerprint, color: link),
-                                  label: Text(
-                                    auth.biometricKind == BiometricKind.face ? s.signInWithFace : s.signInWithFingerprint,
-                                    style: type(16, FontWeight.w600, link, height: 1.2),
+                              const SizedBox(height: 18),
+                              Row(
+                                children: [
+                                  Expanded(child: Divider(color: muted.withValues(alpha: 0.45), thickness: 1)),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                                    child: Text(s.orDivider, style: type(15, FontWeight.w500, muted, height: 1)),
+                                  ),
+                                  Expanded(child: Divider(color: muted.withValues(alpha: 0.45), thickness: 1)),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: dark ? const Color(0xFF167E79) : Colors.white,
+                                  borderRadius: BorderRadius.circular(28),
+                                  border: Border.all(color: fieldBorder),
+                                ),
+                                child: SizedBox(
+                                  height: 54,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: _BiometricChoice(
+                                          icon: Icons.fingerprint,
+                                          label: s.useFingerprint,
+                                          color: link,
+                                          onPressed: _loading ? null : () => _biometric(BiometricKind.fingerprint),
+                                        ),
+                                      ),
+                                      Container(width: 1, height: 26, color: fieldBorder),
+                                      Expanded(
+                                        child: _BiometricChoice(
+                                          icon: Icons.face_retouching_natural,
+                                          label: s.useFaceId,
+                                          color: link,
+                                          onPressed: _loading ? null : () => _biometric(BiometricKind.face),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ] else if (auth.biometricEnabled) ...[
-                                const SizedBox(height: 12),
-                                Text(
-                                  auth.biometricReadiness == BiometricReadiness.notEnrolled ? s.biometricNotEnrolled : s.biometricUnavailable,
-                                  textAlign: TextAlign.center,
-                                  style: type(14, FontWeight.w500, muted, height: 1.3),
-                                ),
-                              ],
+                              ),
                               const SizedBox(height: 22),
                               Wrap(
                                 alignment: WrapAlignment.center,
@@ -323,17 +348,53 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     }
   }
 
-  Future<void> _biometric() async {
+  Future<void> _biometric(BiometricKind kind) async {
     if (_loading) return;
-    setState(() => _loading = true);
+    final auth = context.read<AuthController>();
     final s = context.s;
+    if (!auth.biometricEnabled) {
+      showAppMessage(context, s.biometricStatusOff, error: true);
+      return;
+    }
+    if (auth.biometricReadiness == BiometricReadiness.notEnrolled) {
+      showAppMessage(context, s.biometricNotEnrolled, error: true);
+      return;
+    }
+    if (auth.biometricReadiness != BiometricReadiness.ready || auth.biometricKind != kind) {
+      showAppMessage(context, s.biometricUnavailable, error: true);
+      return;
+    }
+    setState(() => _loading = true);
     try {
-      await context.read<AuthController>().signInWithBiometric(reason: s.biometricPromptSignIn, cancelLabel: s.cancel);
+      await auth.signInWithBiometric(reason: s.biometricPromptSignIn, cancelLabel: s.cancel);
     } catch (error) {
       if (mounted) showAppMessage(context, messageFor(s, error), error: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+}
+
+class _BiometricChoice extends StatelessWidget {
+  const _BiometricChoice({required this.icon, required this.label, required this.color, required this.onPressed});
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, color: color, size: 22),
+      label: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w600, height: 1.1),
+      ),
+    );
   }
 }
 

@@ -1992,6 +1992,24 @@ abstract class S {
   /// **'Sign in with fingerprint'**
   String get signInWithFingerprint;
 
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
+
+  /// No description provided for @useFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Fingerprint'**
+  String get useFingerprint;
+
+  /// No description provided for @useFaceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Face ID'**
+  String get useFaceId;
+
   /// No description provided for @biometricStatusOn.
   ///
   /// In en, this message translates to:
