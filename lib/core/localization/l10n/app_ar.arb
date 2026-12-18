@@ -371,6 +371,7 @@
   "useFaceId": "استخدام Face ID",
   "biometricStatusOn": "الدخول بالبصمة مفعّل.",
   "biometricStatusOff": "الدخول بالبصمة غير مفعّل.",
+  "biometricTurnOnFirst": "الدخول بالبصمة غير مفعّل. سجّل الدخول بكلمة المرور، ثم فعّله من الإعدادات.",
   "biometricPromptEnable": "صادق لتفعيل الدخول بالبصمة في Cyber Sense",
   "biometricPromptDisable": "صادق لإيقاف الدخول بالبصمة",
   "biometricPromptSignIn": "صادق لتسجيل الدخول إلى Cyber Sense",

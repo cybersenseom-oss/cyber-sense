@@ -353,7 +353,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     final auth = context.read<AuthController>();
     final s = context.s;
     if (!auth.biometricEnabled) {
-      showAppMessage(context, s.biometricStatusOff, error: true);
+      showAppMessage(context, s.biometricTurnOnFirst, error: true);
       return;
     }
     if (auth.biometricReadiness == BiometricReadiness.notEnrolled) {

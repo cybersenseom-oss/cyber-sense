@@ -371,6 +371,7 @@
   "useFaceId": "Use Face ID",
   "biometricStatusOn": "Biometric login is on.",
   "biometricStatusOff": "Biometric login is off.",
+  "biometricTurnOnFirst": "Biometric login is off. Sign in with your password, then turn it on in Settings.",
   "biometricPromptEnable": "Authenticate to enable biometric login for Cyber Sense",
   "biometricPromptDisable": "Authenticate to turn off biometric login",
   "biometricPromptSignIn": "Authenticate to sign in to Cyber Sense",

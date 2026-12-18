@@ -1081,6 +1081,10 @@ class SEn extends S {
   String get biometricStatusOff => 'Biometric login is off.';
 
   @override
+  String get biometricTurnOnFirst =>
+      'Biometric login is off. Sign in with your password, then turn it on in Settings.';
+
+  @override
   String get biometricPromptEnable =>
       'Authenticate to enable biometric login for Cyber Sense';
 

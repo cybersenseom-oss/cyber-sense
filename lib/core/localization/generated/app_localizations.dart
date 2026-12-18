@@ -2022,6 +2022,12 @@ abstract class S {
   /// **'Biometric login is off.'**
   String get biometricStatusOff;
 
+  /// No description provided for @biometricTurnOnFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric login is off. Sign in with your password, then turn it on in Settings.'**
+  String get biometricTurnOnFirst;
+
   /// No description provided for @biometricPromptEnable.
   ///
   /// In en, this message translates to:

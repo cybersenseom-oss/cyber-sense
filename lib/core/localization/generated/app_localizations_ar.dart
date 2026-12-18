@@ -1064,6 +1064,10 @@ class SAr extends S {
   String get biometricStatusOff => 'الدخول بالبصمة غير مفعّل.';
 
   @override
+  String get biometricTurnOnFirst =>
+      'الدخول بالبصمة غير مفعّل. سجّل الدخول بكلمة المرور، ثم فعّله من الإعدادات.';
+
+  @override
   String get biometricPromptEnable =>
       'صادق لتفعيل الدخول بالبصمة في Cyber Sense';
 
